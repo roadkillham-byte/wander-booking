@@ -79,13 +79,20 @@ await check("on a phone the price is on the first screen, before any scrolling",
   await ctx.close();
 });
 
+await check("the date and start time come straight after the price, before the package choice and the contact details", async () => {
+  const { page, ctx } = await open("held");
+  const order = await page.evaluate(() => ["amt", "date", "start-chips", "pkg-wrap", "name"].map((id) => document.getElementById(id).getBoundingClientRect().top));
+  for (let i = 1; i < order.length; i++) if (!(order[i] > order[i - 1])) throw new Error("out of order: " + order.map(Math.round).join(", "));
+  await ctx.close();
+});
+
 await check("a held request replaces the form with a plain confirmation and a working link to the client's own page", async () => {
   const { page, ctx, sent } = await open("held");
   const date = await fillAndSend(page);
   await page.waitForSelector("#sent:not([hidden])");
   if (await page.isVisible("#form")) throw new Error("the form is still showing");
   const text = await page.innerText("#sent");
-  for (const need of ["Your date is held!", "Check your inbox", "wandermcco@gmail.com", "spam or junk", "0400 000 111", "1 Test Street", "45", "4"]) if (!text.includes(need)) throw new Error("missing: " + need);
+  for (const need of ["Your date is held!", "is yours: coffee for 45 people", "nobody else can book that time", "Check your inbox", "wandermcco@gmail.com", "spam or junk", "0400 000 111", "1 Test Street", "45", "4"]) if (!text.includes(need)) throw new Error("missing: " + need);
   const href = await page.getAttribute("#sent-page", "href");
   if (href !== "portal/#k=KEY0123456789abcdef") throw new Error("link is " + href);
   if (sent.newhold.length !== 1 || sent.intake.length !== 1) throw new Error("expected one hold and one intake, got " + sent.newhold.length + "/" + sent.intake.length);

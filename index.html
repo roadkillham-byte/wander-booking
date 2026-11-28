@@ -182,6 +182,12 @@ details.packwrap .pack{margin-top:6px}
         <div class="amt" id="amt">$619</div>
         <div class="sub" id="sub">20 people, 3 hours, including GST</div>
       </div>
+      <label for="date">Date of your event</label><input id="date" name="date" type="date" required>
+      <p class="fine" id="date-note">A weekday? Pick it and we'll ring to see what we can do.</p>
+      <label id="start-label">Start time</label>
+      <p id="start-note" hidden></p>
+      <div class="chips" id="start-chips" role="radiogroup" aria-labelledby="start-label"><span class="fine">Pick a date first</span></div>
+      <select id="start" name="start" hidden><option value="">Pick a date first</option></select>
       <div id="pkg-wrap">
       <label id="pkg-label">One morning or four?</label>
       <div class="pkg" role="radiogroup" aria-labelledby="pkg-label">
@@ -233,15 +239,7 @@ details.packwrap .pack{margin-top:6px}
         <div><label for="name">Name</label><input id="name" name="name" autocomplete="name" maxlength="80" required></div>
         <div><label for="phone">Best number</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required></div>
       </div>
-      <div class="row">
-        <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" required></div>
-        <div><label for="date">Date of your event</label><input id="date" name="date" type="date" required></div>
-      </div>
-      <p class="fine" id="date-note">A weekday? Pick it and we'll ring to see what we can do.</p>
-      <label id="start-label">Start time</label>
-      <p id="start-note" hidden></p>
-      <div class="chips" id="start-chips" role="radiogroup" aria-labelledby="start-label"><span class="fine">Pick a date first</span></div>
-      <select id="start" name="start" hidden><option value="">Pick a date first</option></select>
+      <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" required>
       <div class="row">
         <div><label for="suburb">Suburb</label><select id="suburb" name="suburb" required></select></div>
         <div><label for="address">Street address</label><input id="address" name="address" autocomplete="street-address" maxlength="200" required></div>
@@ -539,7 +537,10 @@ const longDay = (d) => new Date(d + "T12:00:00+11:00").toLocaleDateString("en-AU
 function showSent(p, hold) {
   const held = !!(hold && hold.outcome === "held");
   field("sent-title").textContent = held ? "Your date is held!" : "Request sent!";
-  field("sent-lead").textContent = held ? "We have " + longDay(p.date) + " pencilled in for you." : "We have your request. We confirm the date when we ring.";
+  // A held morning is sold as the thing they now have: their day, their start, their people, and nobody else can take it.
+  field("sent-lead").textContent = held
+    ? longDay(p.date) + " from " + pretty(p.startTime) + " is yours: coffee for " + p.people + " " + (p.people === 1 ? "person" : "people") + ", and nobody else can book that time while we ring you to lock it in."
+    : "We have your request. We confirm the date when we ring.";
   const ahead = /^Prepaid contract/.test(p.package), four = p.package === "Office Club 4-Pack";
   const photoCost = p.photographer > 0 ? PHOTO_RATE * p.photographer : 0;
   const price = ahead ? "" : four ? money(packPrice(p.people, p.hours)) + " for four mornings" : money(quote(p.people, p.hours) + photoCost);
