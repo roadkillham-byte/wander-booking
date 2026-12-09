@@ -44,7 +44,7 @@ await check("a missing choice asks for it and saves nothing", async () => {
   await page.fill('input[name="firstName"]', "Jo");
   await page.click("#save");
   await page.waitForSelector(".notice");
-  if (!(await page.innerText("#app")).includes("Please choose a drink, a milk and a bowl.")) throw new Error("no prompt");
+  if (!(await page.innerText("#app")).includes("Please choose a drink and a milk.")) throw new Error("no prompt");
   if (rows().length !== 0) throw new Error("saved something");
 });
 
@@ -52,13 +52,13 @@ await check("saving stores the pick and says so", async () => {
   await page.fill('input[name="firstName"]', "Jo");
   await page.selectOption('select[name="drink"]', "Flat White");
   await page.selectOption('select[name="milk"]', "Oat");
-  await page.selectOption('select[name="bowl"]', "Granola Bowl");
+  if (await page.$('select[name="bowl"]')) throw new Error("a bowl field is offered");
   await page.fill('textarea[name="note"]', "nut allergy");
   await page.click("#save");
   await page.waitForSelector("#mine");
   const txt = await page.innerText("#app");
   if (!txt.includes("Saved.")) throw new Error("no confirmation");
-  if (!txt.includes("Flat White") || !txt.includes("Oat") || !txt.includes("Granola Bowl")) throw new Error("summary wrong: " + txt);
+  if (!txt.includes("Flat White") || !txt.includes("Oat") || /bowl/i.test(txt.split("Your order:")[1] || "")) throw new Error("summary wrong: " + txt);
   if (rows().length !== 1 || rows()[0].note !== "nut allergy" || rows()[0].firstName !== "Jo") throw new Error("row wrong: " + JSON.stringify(rows()));
   await clean(page, "saved");
 });
@@ -69,7 +69,7 @@ await check("coming back shows their own order and editing it changes the same r
   await page.reload();
   await page.waitForSelector("#preorder");
   const txt = await page.innerText("#app");
-  if (!txt.includes("Your order: Flat White, Oat, Granola Bowl (Jo).")) throw new Error("own order missing: " + txt.slice(0, 300));
+  if (!txt.includes("Your order: Flat White, Oat (Jo).")) throw new Error("own order missing: " + txt.slice(0, 300));
   if (!txt.includes("Update my order")) throw new Error("not an update");
   await page.selectOption('select[name="drink"]', "Latte");
   await page.click("#save");
