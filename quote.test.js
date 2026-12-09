@@ -3,16 +3,16 @@ const assert = require("node:assert/strict");
 const { quote, packPrice } = require("./quote.js");
 
 test("quote matches the rate card", () => {
-  // Drinks and service only since 9 Dec 2026 (no bowls, Sam): was 458, 619 and 1137.
-  assert.equal(quote(20, 2), 390);
-  assert.equal(quote(20, 3), 551);
-  assert.equal(quote(50, 3), 967);
+  // Per guest since 9 Dec 2026 (Sam): $3.50 + $1.75 an hour a guest. Was 390, 551 and 967 (drinks by the clock), before that 458, 619, 1137.
+  assert.equal(quote(20, 2), 345);
+  assert.equal(quote(20, 3), 449);
+  assert.equal(quote(50, 3), 711);
 });
 
 test("pack price is four singles, no discount", () => {
-  assert.equal(packPrice(20, 2), 1560);
-  assert.equal(packPrice(20, 3), 2204);
-  assert.equal(packPrice(20, 6), 4132);
+  assert.equal(packPrice(20, 2), 1380);
+  assert.equal(packPrice(20, 3), 1796);
+  assert.equal(packPrice(20, 6), 3036);
 });
 
 test("the 4-Pack carries no bonus time (Sam, 16 Nov 2026: drop the bonus hours)", () => {
@@ -37,11 +37,11 @@ test("the booking page says the 4-Pack costs four singles and is used any time i
   assert.match(html, /any time in 12 months/);
 });
 
-test("contract terms: 20 people, 2 hours is 12, 24 and 48 mornings at $390 with 1, 2 and 4 bonus hours", () => {
+test("contract terms: 20 people, 2 hours is 12, 24 and 48 mornings at $345 with 1, 2 and 5 bonus hours", () => {
   const { contractTerms } = require("./quote.js");
   const t = contractTerms(20, 2);
-  assert.deepEqual(t.map((x) => [x.months, x.mornings, x.total, x.freeHours]), [[3, 12, 4680, 1], [6, 24, 9360, 2], [12, 48, 18720, 4]]);
-  assert.equal(t[0].monthly, 1560);
+  assert.deepEqual(t.map((x) => [x.months, x.mornings, x.total, x.freeHours]), [[3, 12, 4140, 1], [6, 24, 8280, 2], [12, 48, 16560, 5]]);
+  assert.equal(t[0].monthly, 1380);
   assert.deepEqual(t[0].methods, ["bank", "card"]);
   assert.deepEqual(t[1].methods, ["bank"]);
   assert.deepEqual(t[2].methods, ["bank"]);
@@ -53,7 +53,7 @@ test("contract bonus hours hold 43% on both bases for any group size and length"
     for (const h of [1, 2, 3, 4, 5, 6]) {
       for (const t of contractTerms(people, h)) {
         const price = t.total;
-        const cost = t.mornings * 0.5 * quote(people, h) + t.freeHours * 0.5 * (people * 4.62 + 68.41);
+        const cost = t.mornings * 0.5 * quote(people, h) + t.freeHours * 0.5 * (people * 1.75 + 68.41);
         assert.ok((price - cost) / price >= 0.43 - 1e-9, `card ${people}/${h}/${t.months}`);
         assert.ok((price / 1.1 - cost) / (price / 1.1) >= 0.43 - 1e-9, `ex-GST ${people}/${h}/${t.months}`);
       }

@@ -42,7 +42,7 @@ await check("Book holds the date and goes to the 4-Pack offer", async () => {
   await page.waitForSelector("#pack-yes");
   const txt = await page.innerText("#app");
   if (!txt.includes("Four mornings, one at a time, or all four up front")) throw new Error("offer heading missing");
-  if (!txt.includes("$2,204")) throw new Error("4-Pack price missing: " + txt.slice(0, 300));
+  if (!txt.includes("$1,796")) throw new Error("4-Pack price missing: " + txt.slice(0, 300));
   if (/bonus|free, worth|coffee time/i.test(txt)) throw new Error("the 4-Pack offer still mentions bonus time: " + txt);
   if (!txt.includes("The 4-Pack costs the same")) throw new Error("same-price line missing");
   if (!txt.includes("If we don't turn up")) throw new Error("guarantee beside the price missing");
