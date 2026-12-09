@@ -1,5 +1,5 @@
 // The pre-order page for a confirmed morning (#p=<key>). The office manager forwards the link; each person on the team picks a
-// drink, milk and bowl, so the van knows what to prep. The link carries its own key, never the client's: it cannot change or
+// drink and milk, so the van knows what to prep (no bowls since 9 Dec 2026; a bowl field shows only if the menu offers one). The link carries its own key, never the client's: it cannot change or
 // cancel anything. A person edits only their own pick (the browser keeps its id); nobody sees anyone else's.
 var WanderPreorder = (function () {
   "use strict";
@@ -44,9 +44,10 @@ var WanderPreorder = (function () {
     var b = s.booking;
     return '<section class="ticket rise d1"><dl><dt>Day</dt><dd>' + esc(dayLabel(b.date)) + "</dd><dt>Time</dt><dd>" + esc(clock(b.startTime)) + " to " + esc(clock(b.endTime)) + "</dd></dl></section>";
   }
+  function bowlsOffered(s) { return ((s.menu && s.menu.bowls) || []).filter(function (b) { return b !== "No bowl"; }); }
   function summary(p) {
     if (!p) return "";
-    return '<p class="word" id="mine">Your order: <b>' + esc(p.drink) + "</b>, " + esc(p.milk) + ", " + esc(p.bowl) + (p.firstName ? " (" + esc(p.firstName) + ")" : "") + ".</p>";
+    return '<p class="word" id="mine">Your order: <b>' + esc(p.drink) + "</b>, " + esc(p.milk) + (p.bowl && p.bowl !== "No bowl" ? ", " + esc(p.bowl) : "") + (p.firstName ? " (" + esc(p.firstName) + ")" : "") + ".</p>";
   }
 
   function page(s, pk, notice) {
@@ -57,7 +58,7 @@ var WanderPreorder = (function () {
       '<label>Your first name (optional)<input name="firstName" maxlength="30" autocomplete="given-name" value="' + esc(mine ? mine.firstName : "") + '"></label>' +
       select("drink", "Your drink", s.menu.drinks, mine ? mine.drink : "") +
       select("milk", "Your milk", s.menu.milks, mine ? mine.milk : "") +
-      select("bowl", "Your bowl", s.menu.bowls, mine ? mine.bowl : "") +
+      (bowlsOffered(s).length ? select("bowl", "Your bowl", s.menu.bowls, mine ? mine.bowl : "") : "") +
       '<label>Allergies or anything we should know (optional)<textarea name="note" maxlength="120" rows="2">' + esc(mine ? mine.note : "") + "</textarea></label>" +
       '<button type="submit" class="go" id="save">' + (mine ? "Update my order" : "Save my order") + "</button>" +
       '<p class="note">You can change it until ' + esc(cutoffLabel(s.cutoffAt)) + ". After that, just walk up on the day: we will look after you.</p>" +
@@ -100,8 +101,8 @@ var WanderPreorder = (function () {
     if (!form) return;
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      var body = { pk: pk, pickId: remembered(pk), firstName: form.firstName.value, drink: form.drink.value, milk: form.milk.value, bowl: form.bowl.value, note: form.note.value };
-      if (!body.drink || !body.milk || !body.bowl) { draw(app, s, pk, "Please choose a drink, a milk and a bowl."); return; }
+      var body = { pk: pk, pickId: remembered(pk), firstName: form.firstName.value, drink: form.drink.value, milk: form.milk.value, bowl: form.bowl ? form.bowl.value : "No bowl", note: form.note.value };
+      if (!body.drink || !body.milk || !body.bowl) { draw(app, s, pk, form.bowl ? "Please choose a drink, a milk and a bowl." : "Please choose a drink and a milk."); return; }
       document.getElementById("save").disabled = true;
       WanderApi.preorderPick(body).then(function (r) {
         if (WanderApi.unreachable(r)) { draw(app, s, pk, "We could not save that just now. Please try again in a minute."); return; }

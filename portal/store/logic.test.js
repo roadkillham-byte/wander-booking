@@ -1299,6 +1299,6 @@ test("with no menu published the session offers a plain default, so a first pre-
   publish(db, { bookings: [pbooking()] });
   const r = S.preorderSession(db, PK, NOW);
   assert.equal(r.ok, true);
-  assert.ok(r.menu.drinks.length >= 4 && r.menu.milks.length >= 3 && r.menu.bowls.length >= 2);
-  assert.ok(r.menu.bowls.includes("No bowl"));
+  assert.ok(r.menu.drinks.length >= 4 && r.menu.milks.length >= 3);
+  assert.deepEqual(r.menu.bowls, ["No bowl"], "no bowls since 9 Dec 2026");
 });

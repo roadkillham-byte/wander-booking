@@ -331,7 +331,7 @@ const money = (n) => "$" + n.toLocaleString("en-AU");
 const money2 = (v) => "$" + v.toFixed(2);
 // Fair comparisons, from real figures Sam keeps in config.js (WANDER_ANCHORS). Each is one line of totals for this visitor's
 // numbers. A package with tiers (guests, hours, price) is priced the way its seller prices it: the smallest tier that covers the
-// group. When Wander costs more than a coffee-only package, the difference is named: a full bowl for every person. A comparison
+// group. A comparison is shown only where Wander is cheaper (the coffee-only exception named a bowl each; no bowls since 9 Dec 2026). A comparison
 // that makes Wander look dearer for the same thing is not shown, and neither is one that does not cover this group.
 function showAnchor(n, h) {
   const box = document.getElementById("anchor");
@@ -347,11 +347,11 @@ function showAnchor(n, h) {
     } else if (a.perPerson > 0) theirs = a.perPerson * n;
     if (!(theirs > 0)) return;
     const cheaper = ours <= theirs;
-    if (!cheaper && !a.coffeeOnly) return;
+    if (!cheaper) return;
     const p = document.createElement("p");
     p.className = "anchor";
     p.textContent = `${a.label || "A typical package"}: ${money(theirs)}${which}. Wander: ${money(ours)}` +
-      (cheaper ? "." : `, with a full bowl for every person (${money2((ours - theirs) / n)} more a head).`) +
+      "." +
       (Array.isArray(a.wontInclude) && a.wontInclude.length ? " They usually leave out: " + a.wontInclude.join(", ") + "." : "");
     box.appendChild(p);
   });

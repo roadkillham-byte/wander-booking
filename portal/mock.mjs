@@ -126,7 +126,7 @@ export function seededDb(now = new Date().toISOString()) {
         people: 20, hours: 3, address: "3 Lake Road, Tea Gardens", total: 619, outOfHoursFee: 0, requestId: "", amountDue: 619, preorderKey: MOCK_PREORDER_CLOSED_KEY },
     ],
     busy: [],
-    preorderMenu: { drinks: ["Flat White", "Latte", "Cappuccino", "Long Black", "Hot Chocolate", "Chai Latte", "Tea"], milks: ["Full cream", "Oat", "Soy", "Lactose free", "No milk"], bowls: ["Granola Bowl", "Oat and About", "No bowl"] },
+    preorderMenu: { drinks: ["Flat White", "Latte", "Cappuccino", "Long Black", "Hot Chocolate", "Chai Latte", "Tea"], milks: ["Full cream", "Oat", "Soy", "Lactose free", "No milk"], bowls: ["No bowl"] },
     reward: { referrerPercent: 10, friendPercent: 10, captainEvery: 3, captainFreeHours: 2 },
     credits: [
       { clientToken: MOCK_CLIENT_TOKEN, kind: "referral", label: "10% off your next booking", expiresAt: "2027-11-13" },

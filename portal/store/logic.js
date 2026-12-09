@@ -368,7 +368,7 @@ var StoreLogic = (function () {
   }
 
   // ---- Pre-orders -----------------------------------------------------------------------------------------------------
-  // The office manager of a confirmed morning forwards one link; each person on the team picks a drink, milk and bowl before
+  // The office manager of a confirmed morning forwards one link; each person on the team picks a drink and milk (and a bowl, if the menu offers one) before
   // 6 pm Sydney the day before, so the van knows what to prep. The link carries its own key (made by Coffee Van, one per
   // morning), never the client's key, because the client's key can change or cancel the booking. A person edits only their own
   // pick, by the id their browser holds; nobody sees anyone else's. The only table here that can hold something about a
@@ -376,7 +376,7 @@ var StoreLogic = (function () {
   var PRE_DEFAULT_MENU = {
     drinks: ["Flat White", "Latte", "Cappuccino", "Long Black", "Hot Chocolate", "Chai Latte", "Tea"],
     milks: ["Full cream", "Oat", "Soy", "Lactose free", "No milk"],
-    bowls: ["Granola Bowl", "Oat and About", "No bowl"],
+    bowls: ["No bowl"],   // no bowls since 9 Dec 2026 (Sam); the page hides the field when this is the only choice
   };
   var PRE_CUTOFF_TIME = "18:00";
   var PRE_KEEP_DAYS = 7;
