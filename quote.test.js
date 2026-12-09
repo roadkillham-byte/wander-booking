@@ -3,15 +3,16 @@ const assert = require("node:assert/strict");
 const { quote, packPrice } = require("./quote.js");
 
 test("quote matches the rate card", () => {
-  assert.equal(quote(20, 2), 458);
-  assert.equal(quote(20, 3), 619);
-  assert.equal(quote(50, 3), 1137);
+  // Drinks and service only since 9 Dec 2026 (no bowls, Sam): was 458, 619 and 1137.
+  assert.equal(quote(20, 2), 390);
+  assert.equal(quote(20, 3), 551);
+  assert.equal(quote(50, 3), 967);
 });
 
 test("pack price is four singles, no discount", () => {
-  assert.equal(packPrice(20, 2), 1832);
-  assert.equal(packPrice(20, 3), 2476);
-  assert.equal(packPrice(20, 6), 4404);
+  assert.equal(packPrice(20, 2), 1560);
+  assert.equal(packPrice(20, 3), 2204);
+  assert.equal(packPrice(20, 6), 4132);
 });
 
 test("the 4-Pack carries no bonus time (Sam, 16 Nov 2026: drop the bonus hours)", () => {
@@ -36,11 +37,11 @@ test("the booking page says the 4-Pack costs four singles and is used any time i
   assert.match(html, /any time in 12 months/);
 });
 
-test("contract terms: 20 people, 2 hours is 12, 24 and 48 mornings at $458 with 1, 2 and 4 bonus hours", () => {
+test("contract terms: 20 people, 2 hours is 12, 24 and 48 mornings at $390 with 1, 2 and 4 bonus hours", () => {
   const { contractTerms } = require("./quote.js");
   const t = contractTerms(20, 2);
-  assert.deepEqual(t.map((x) => [x.months, x.mornings, x.total, x.freeHours]), [[3, 12, 5496, 1], [6, 24, 10992, 2], [12, 48, 21984, 4]]);
-  assert.equal(t[0].monthly, 1832);
+  assert.deepEqual(t.map((x) => [x.months, x.mornings, x.total, x.freeHours]), [[3, 12, 4680, 1], [6, 24, 9360, 2], [12, 48, 18720, 4]]);
+  assert.equal(t[0].monthly, 1560);
   assert.deepEqual(t[0].methods, ["bank", "card"]);
   assert.deepEqual(t[1].methods, ["bank"]);
   assert.deepEqual(t[2].methods, ["bank"]);
