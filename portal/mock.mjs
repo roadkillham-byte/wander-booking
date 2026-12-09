@@ -52,7 +52,7 @@ function makeDb() {
 
 // Development price table: the catering formula (see the vault Rate Card). The 4-Pack is four singles, no bonus time.
 function devPrices(now) {
-  const quoteOf = (p, h) => Math.round(p * 4.62 * h + (h + 1) * 68.41);
+  const quoteOf = (p, h) => Math.round(p * (3.5 + 1.75 * h) + (h + 1) * 68.41);
   const quotes = {}, packs = {}, fees = {};
   for (let p = 1; p <= 200; p++) {
     quotes[p] = {}; packs[p] = {};

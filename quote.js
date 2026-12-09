@@ -1,12 +1,14 @@
 // Wander's Catering Rate Card, in one place. Prices are GST-inclusive, to the dollar.
-// people x $4.62 x hours + (hours + 1) x $68.41
-// Drinks and service only: the $3.40 a head for a bowl went with the bowls (Sam, 9 Dec 2026).
+// people x ($3.50 + $1.75 x hours) + (hours + 1) x $68.41
+// Per guest, not by the clock (Sam, 9 Dec 2026): a coffee on arrival and about one more every two hours, drinks unlimited,
+// plus the barista and van by the hour with the set-up hour. No dollar minimum; the 2-hour minimum length stays.
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.WanderQuote = api;
 })(typeof self !== "undefined" ? self : this, function () {
-  const quote = (people, h) => Math.round(people * 4.62 * h + (h + 1) * 68.41);
+  const PER_GUEST = 3.5, PER_GUEST_HOUR = 1.75, VAN_HOUR = 68.41;
+  const quote = (people, h) => Math.round(people * (PER_GUEST + PER_GUEST_HOUR * h) + (h + 1) * VAN_HOUR);
   // The 4-Pack is four singles at the chosen length, nothing off and no bonus time (Sam, 16 Nov 2026).
   const packPrice = (people, h) => 4 * quote(people, h);
   // Prepaid contracts (Sam, 16 Nov 2026): three terms of four mornings a month at the single-morning price. Bonus hours are sized so the
@@ -21,7 +23,7 @@
     const morning = quote(people, h);
     const price = mornings * morning;
     const cost = mornings * 0.5 * morning;
-    const hourCost = 0.5 * (people * 4.62 + 68.41);
+    const hourCost = 0.5 * (people * PER_GUEST_HOUR + VAN_HOUR);
     const room = Math.min((price * 0.57 - cost) / hourCost, ((price / 1.1) * 0.57 - cost) / hourCost);
     return Math.max(0, Math.floor(room + 1e-9));
   };
