@@ -84,7 +84,7 @@ export function seededDb(now = new Date().toISOString()) {
     clients: [
       { token: MOCK_CLIENT_TOKEN, firstName: "Alex", referralCode: "K7M2-QXTP",
         referrals: [{ firstName: "Jo", status: "booked" }, { firstName: "Pat", status: "completed" }],
-        quote: { date: "2026-12-12", startTime: "09:00", people: 20, hours: 3, address: "3 Lake Road, Tea Gardens", total: 619, fee: 0 } },
+        quote: { date: "2027-12-11", startTime: "09:00", people: 20, hours: 3, address: "3 Lake Road, Tea Gardens", total: 619, fee: 0 } },
       { token: MOCK_RETURNING_TOKEN, firstName: "Sam", referralCode: "H4BC-7WDR" },
       { token: MOCK_PREORDER_CLIENT_TOKEN, firstName: "Morgan", referralCode: "" },
       { token: MOCK_HANDMADE_TOKEN, firstName: "Pat", referralCode: "" },
