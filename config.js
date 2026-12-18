@@ -49,3 +49,6 @@ window.WANDER_ANCHORS = [
 // The optional photographer add-on on the booking form: whole dollars an hour, GST included, for the whole morning. 0 or missing hides it.
 // Keep it the same as WANDER_PHOTO_RATE in the Wander website's assets/config.js.
 window.WANDER_PHOTO_RATE = 80;
+// Your logo on every cup, printed on the cup labels: whole dollars a morning, GST included. Leave 0 and the box does not exist.
+// DRAFT $40 (18 Dec 2026): about 20 minutes to set up a client's logo plus labels; waiting on Sam's yes.
+window.WANDER_LOGO_RATE = 40;

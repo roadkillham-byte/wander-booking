@@ -32,5 +32,23 @@
       const total = t.mornings * quote(people, h);
       return { months: t.months, mornings: t.mornings, total, freeHours: contractBonusHours(t.mornings, people, h), monthly: Math.round((total / t.months) * 100) / 100, methods: t.methods.slice() };
     });
-  return { quote, packPrice, contractTerms };
+  // Travel (Sam, Catering Rate Card): free within 50 km one way, then $0.50 a km of round trip, so an 80 km venue adds 60 km: $30.
+  // Same as Coffee Van src/cateringQuote.ts. Null km (a suburb we have no distance for) is null: we confirm it on the call.
+  const TRAVEL_FREE_KM_ONE_WAY = 50, TRAVEL_PER_KM_ROUND_TRIP = 0.5;
+  const travelFee = (km) => (km === null || km === undefined || !(Number(km) >= 0) ? null : Math.round(Math.max(0, 2 * Number(km) - 2 * TRAVEL_FREE_KM_ONE_WAY) * TRAVEL_PER_KM_ROUND_TRIP));
+  // Out of hours (Sam, 13 Nov 2026): $35 for each started hour of service outside 7 am to 4 pm. Same as src/cateringQuote.ts outOfHoursFee.
+  const OUT_OF_HOURS_PER_HOUR = 35;
+  const outOfHoursFee = (startTime, h) => {
+    const m = /^(\d{2}):(\d{2})$/.exec(String(startTime || ""));
+    if (!m || !(h > 0)) return 0;
+    const from = Number(m[1]) * 60 + Number(m[2]), to = from + Math.round(h * 60);
+    let outside = 0;
+    for (let t = from; t < to; t++) if (t < 7 * 60 || t >= 16 * 60) outside++;
+    return Math.ceil(outside / 60) * OUT_OF_HOURS_PER_HOUR;
+  };
+  // Pastries for the table: the Raspberry Danish and Cinnamon Scroll at the van price, $4.50 each (Sam, 10 Dec 2026). The client says how
+  // many; we never pad the count (order to run out, Sam 6 Dec 2026).
+  const PASTRY_EACH = 4.5;
+  const pastriesFee = (count) => (Number.isInteger(count) && count > 0 ? Math.round(count * PASTRY_EACH) : 0);
+  return { quote, packPrice, contractTerms, travelFee, outOfHoursFee, pastriesFee };
 });

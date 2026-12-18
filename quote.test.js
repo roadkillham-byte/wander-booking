@@ -18,7 +18,7 @@ test("pack price is four singles, no discount", () => {
 test("the 4-Pack carries no bonus time (Sam, 16 Nov 2026: drop the bonus hours)", () => {
   const api = require("./quote.js");
   assert.equal(api.packBonus, undefined);
-  assert.deepEqual(Object.keys(api).sort(), ["contractTerms", "packPrice", "quote"]);
+  assert.deepEqual(Object.keys(api).sort(), ["contractTerms", "outOfHoursFee", "packPrice", "pastriesFee", "quote", "travelFee"]);
 });
 
 test("the booking page never promises 4-Pack bonus time", () => {
@@ -72,4 +72,35 @@ test("the booking page offers paying ahead as an enquiry: three terms, bank tran
   assert.match(html, /"Prepaid contract " \+ field\("contract-term"\)\.value \+ " months"/);
   // the contract wording follows the same rule as the 4-Pack: no "bonus" word, no thrown-in extras
   assert.doesNotMatch(html, /bonus/i);
+});
+
+test("travel is free within 50 km, then $0.50 a km of round trip (same as the Coffee Van app)", () => {
+  const { travelFee } = require("./quote.js");
+  assert.equal(travelFee(1), 0);
+  assert.equal(travelFee(46), 0);
+  assert.equal(travelFee(50), 0);
+  assert.equal(travelFee(57), 7);
+  assert.equal(travelFee(80), 30);
+  assert.equal(travelFee(107), 57);
+  assert.equal(travelFee(null), null);
+});
+
+test("out of hours is $35 a started hour outside 7 am to 4 pm (same as the Coffee Van app)", () => {
+  const { outOfHoursFee } = require("./quote.js");
+  assert.equal(outOfHoursFee("07:00", 3), 0);
+  assert.equal(outOfHoursFee("13:00", 3), 0);
+  assert.equal(outOfHoursFee("06:30", 3), 35);
+  assert.equal(outOfHoursFee("06:00", 3), 35);
+  assert.equal(outOfHoursFee("05:30", 3), 70);
+  assert.equal(outOfHoursFee("14:00", 3), 35);
+  assert.equal(outOfHoursFee("", 3), 0);
+});
+
+test("pastries are $4.50 each, only what is asked for", () => {
+  const { pastriesFee } = require("./quote.js");
+  assert.equal(pastriesFee(0), 0);
+  assert.equal(pastriesFee(20), 90);
+  assert.equal(pastriesFee(15), 68);
+  assert.equal(pastriesFee(-3), 0);
+  assert.equal(pastriesFee(2.5), 0);
 });

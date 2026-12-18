@@ -869,6 +869,11 @@ var StoreLogic = (function () {
       fields.reasons = held.reasons;
       ["source", "medium", "campaign", "heard", "referral", "package"].forEach(function (k) { fields[k] = clean(body[k], 40); });
       fields.offers = body.offers === true;
+      // The booking page's extras (18 Dec 2026): the occasion key, a pastry count (0 to 500) and the logo on the cups. The app
+      // writes them into the booking's notes; the page's shownTotal already includes their price.
+      fields.occasion = /^(office|conference|celebration|community|other)$/.test(clean(body.occasion, 20)) ? clean(body.occasion, 20) : "";
+      fields.pastries = Number.isInteger(body.pastries) && body.pastries >= 0 && body.pastries <= 500 ? body.pastries : 0;
+      fields.logo = body.logo === true;
       db.append("queue", { id: requestId, kind: "newhold", receivedAt: now, clientToken: key, payload: JSON.stringify({ request: fields, response: response }), acked: "no" });
       return response;
     });
