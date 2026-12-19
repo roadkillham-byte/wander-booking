@@ -37,11 +37,11 @@ test("the booking page says the 4-Pack costs four singles and is used any time i
   assert.match(html, /any time in 12 months/);
 });
 
-test("contract terms: 20 people, 2 hours is 12, 24 and 48 mornings at $345 with 1, 2 and 5 bonus hours", () => {
+test("contract terms: 20 people, 2 hours is 12, 24 and 48 mornings at $245 with 1, 3 and 6 bonus hours", () => {
   const { contractTerms } = require("./quote.js");
   const t = contractTerms(20, 2);
-  assert.deepEqual(t.map((x) => [x.months, x.mornings, x.total, x.freeHours]), [[3, 12, 4140, 1], [6, 24, 8280, 2], [12, 48, 16560, 5]]);
-  assert.equal(t[0].monthly, 1380);
+  assert.deepEqual(t.map((x) => [x.months, x.mornings, x.total, x.freeHours]), [[3, 12, 2940, 1], [6, 24, 5880, 3], [12, 48, 11760, 6]]);
+  assert.equal(t[0].monthly, 980);
   assert.deepEqual(t[0].methods, ["bank", "card"]);
   assert.deepEqual(t[1].methods, ["bank"]);
   assert.deepEqual(t[2].methods, ["bank"]);
@@ -53,7 +53,7 @@ test("contract bonus hours hold 43% on both bases for any group size and length"
     for (const h of [1, 2, 3, 4, 5, 6]) {
       for (const t of contractTerms(people, h)) {
         const price = t.total;
-        const cost = t.mornings * 0.5 * quote(people, h) + t.freeHours * 0.5 * (people * 1.75 + 68.41);
+        const cost = t.mornings * 0.5 * quote(people, h) + t.freeHours * 0.5 * (people * 0.5 + 55);
         assert.ok((price - cost) / price >= 0.43 - 1e-9, `card ${people}/${h}/${t.months}`);
         assert.ok((price / 1.1 - cost) / (price / 1.1) >= 0.43 - 1e-9, `ex-GST ${people}/${h}/${t.months}`);
       }

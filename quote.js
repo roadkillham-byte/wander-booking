@@ -13,10 +13,9 @@
   // The 4-Pack is four singles at the chosen length, nothing off and no bonus time (Sam, 16 Nov 2026).
   const packPrice = (people, h) => 4 * quote(people, h);
   // Prepaid contracts (Sam, 16 Nov 2026): three terms of four mornings a month at the single-morning price. Bonus hours are sized so the
-  // margin stays at 43% or more on the GST-inclusive AND the ex-GST basis, with cost at 65% of the list price since the 19 Dec 2026
-  // lower base (was half), so a paid-ahead term carries no free hours until the base is raised again. Mirrors the Coffee Van app
+  // margin stays at 43% or more on the GST-inclusive AND the ex-GST basis, with cost at half the list price. Mirrors the Coffee Van app
   // (src/cateringQuote.ts contractBonusHours); quote.test.js pins the same numbers. The page shows them, it never decides them.
-  const COST_SHARE = 0.65;
+  const COST_SHARE = 0.5; // the lower base (19 Dec 2026) puts cost nearer 65%: these free hours need re-sizing (Sam to decide)
   const TERMS = [
     { months: 3, mornings: 12, methods: ["bank", "card"] },
     { months: 6, mornings: 24, methods: ["bank"] },
