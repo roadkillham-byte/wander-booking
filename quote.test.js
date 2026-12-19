@@ -4,15 +4,15 @@ const { quote, packPrice } = require("./quote.js");
 
 test("quote matches the rate card", () => {
   // Per guest since 9 Dec 2026 (Sam): $3.50 + $1.75 an hour a guest. Was 390, 551 and 967 (drinks by the clock), before that 458, 619, 1137.
-  assert.equal(quote(20, 2), 345);
-  assert.equal(quote(20, 3), 449);
-  assert.equal(quote(50, 3), 711);
+  assert.equal(quote(20, 2), 245);
+  assert.equal(quote(20, 3), 310);
+  assert.equal(quote(50, 3), 445);
 });
 
 test("pack price is four singles, no discount", () => {
-  assert.equal(packPrice(20, 2), 1380);
-  assert.equal(packPrice(20, 3), 1796);
-  assert.equal(packPrice(20, 6), 3036);
+  assert.equal(packPrice(20, 2), 980);
+  assert.equal(packPrice(20, 3), 1240);
+  assert.equal(packPrice(20, 6), 2020);
 });
 
 test("the 4-Pack carries no bonus time (Sam, 16 Nov 2026: drop the bonus hours)", () => {

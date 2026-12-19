@@ -181,13 +181,13 @@ details.packwrap .pack{margin-top:6px}
         <label><input type="radio" name="hours" value="5"><span>5</span></label>
         <label><input type="radio" name="hours" value="6"><span>6</span></label>
       </div>
-      <label for="occasion">What's the occasion?</label>
-      <select id="occasion" name="occasion"><option value="">Choose one (optional)</option><option value="office">Office morning or meeting</option><option value="conference">Conference or training day</option><option value="celebration">Party, wedding or celebration</option><option value="community">School, club or community event</option><option value="other">Something else</option></select>
       <div class="tag" aria-live="polite">
-        <div class="amt" id="amt">$619</div>
+        <div class="amt" id="amt">$310</div>
         <div class="sub" id="sub">20 people, 3 hours, including GST</div>
         <div class="sub adds" id="adds" hidden></div>
       </div>
+      <label for="occasion">What's the occasion?</label>
+      <select id="occasion" name="occasion"><option value="">Choose one (optional)</option><option value="office">Office morning or meeting</option><option value="conference">Conference or training day</option><option value="celebration">Party, wedding or celebration</option><option value="community">School, club or community event</option><option value="other">Something else</option></select>
       <label for="date">Date of your event</label><input id="date" name="date" type="date" required>
       <p class="fine" id="date-note">A weekday? Pick it and we'll ring to see what we can do.</p>
       <label id="start-label">Start time</label>
@@ -220,6 +220,22 @@ details.packwrap .pack{margin-top:6px}
         <p class="fine">Raspberry Danish and cinnamon scrolls. We bring exactly the number you choose.</p>
         <div id="logo-wrap" hidden><label class="check"><input type="checkbox" id="logo"> <span>Your logo on every cup <b id="logo-price"></b></span></label><p class="fine">Send us your logo after booking and we print it on the cup labels.</p></div>
       </details>
+      <details class="extras" id="about"><summary>About your event (optional)</summary>
+        <label for="rush">When will people want coffee?</label>
+        <select id="rush" name="rush"><option value="">Not sure</option><option value="spread">Spread across the morning</option><option value="break">All at once, at a break</option></select>
+        <label for="plant">About how many take plant milk?</label>
+        <input id="plant" name="plant" type="number" inputmode="numeric" min="0" max="500" value="0">
+        <p class="fine">Oat, almond and soy at no extra cost. We bring just enough.</p>
+        <label for="tab">Who pays for the drinks?</label>
+        <select id="tab" name="tab"><option value="host">We cover everyone (the price above)</option><option value="one-each">A drink each, then guests pay their own</option><option value="guests">Guests pay their own</option></select>
+        <p class="fine" id="tab-note" hidden>We work out that price with you on the call.</p>
+        <label for="utilities">Power and water on site?</label>
+        <select id="utilities" name="utilities"><option value="">Not sure</option><option value="both">Both</option><option value="power">Power only</option><option value="water">Water only</option><option value="neither">Neither (no problem, we bring our own)</option></select>
+        <label for="cups">Cups</label>
+        <select id="cups" name="cups"><option value="takeaway">Our takeaway cups</option><option value="own">Your own mugs</option></select>
+        <label for="access">Anything about getting in? (optional)</label>
+        <input id="access" name="access" maxlength="120" placeholder="Stairs, parking, indoors">
+      </details>
       <p class="perhead" id="perhead"></p>
       <div id="anchor" hidden></div>
       <details class="packwrap"><summary>Four mornings? See the Office Club</summary>
@@ -228,7 +244,7 @@ details.packwrap .pack{margin-top:6px}
         <table class="cmp" aria-label="Four single mornings compared with the Office Club">
           <thead><tr><th></th><th>Four single mornings</th><th>Office Club</th></tr></thead>
           <tbody>
-            <tr><th>You pay</th><td id="cmp-single">$1,832</td><td id="cmp-pack"><strong>$1,832</strong></td></tr>
+            <tr><th>You pay</th><td id="cmp-single">$1,240</td><td id="cmp-pack"><strong>$1,240</strong></td></tr>
             <tr><th>Length of mornings</th><td id="cmp-len-single">3 hours each</td><td><strong id="cmp-len-pack">3 hours each</strong></td></tr>
             <tr><th>Price locked, 12 months</th><td>no</td><td><strong>yes</strong></td></tr>
             <tr><th>A morning we can't deliver</th><td>refund or new date</td><td><strong>refund or new date</strong></td></tr>
@@ -433,6 +449,7 @@ function showQuote() {
     `For ${n} ${n === 1 ? "person" : "people"}, ${h} hours a morning: each morning is ${money(quote(n, h))}, the same as a single morning.`;
 }
 document.addEventListener("input", showQuote); document.addEventListener("change", showQuote); showQuote();
+document.getElementById("tab").addEventListener("change", () => { document.getElementById("tab-note").hidden = document.getElementById("tab").value === "host"; });
 // Choosing the 4-Pack opens its comparison; choosing a single morning folds it away.
 document.querySelectorAll('input[name="package"]').forEach((el) => el.addEventListener("change", () => {
   const chosen = document.querySelector('input[name="package"]:checked').value;
@@ -531,7 +548,8 @@ async function refreshStartTimes() {
     else note_ = times.length + " start times are free that day.";
   }
   if (times.length === 0) times = usualTimes(h);
-  times = times.concat(outOfHoursTimes(h).filter((t) => times.indexOf(t) < 0)).sort();
+  // Our usual hours first, then the out-of-hours starts (each shows its fee), so the first choice never carries a fee.
+  times = times.filter((t) => !outOfHoursFee(t, h)).sort().concat(times.concat(outOfHoursTimes(h)).filter((t, i, all) => outOfHoursFee(t, h) && all.indexOf(t) === i).sort());
   const keep = sel.value;
   sel.innerHTML = '<option value="">Pick a start time</option>' + times.map((t) => '<option value="' + t + '">' + t + "</option>").join("");
   if (times.indexOf(keep) >= 0) sel.value = keep;
@@ -562,6 +580,8 @@ function bookingPayload() {
     campaign: source ? source.campaign : "", heard: field("heard").value,
     photographer: PHOTO_RATE && photoBox.checked ? hours() : 0, from: fromDoor,
     occasion: field("occasion").value, pastries: pastryCount(), logo: !!(LOGO_RATE && logoBox.checked),
+    rush: field("rush").value, plantMilk: (() => { const v = Number(field("plant").value); return Number.isInteger(v) && v >= 0 && v <= 500 ? v : 0; })(),
+    tab: field("tab").value, utilities: field("utilities").value, cups: field("cups").value, access: field("access").value.trim(),
   };
 }
 function bookingProblem(p) {
