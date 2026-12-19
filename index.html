@@ -136,6 +136,8 @@ section.good details p{margin:8px 0 0}
 .promise-line{margin:14px 0 4px;font-size:18px}
 .after{margin:12px 0 0;font-size:17px;color:var(--line)}
 details.packwrap{margin-top:16px}
+details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight:700}
+.adds{font-size:14px;margin-top:4px}
 details.packwrap>summary{cursor:pointer;font-family:var(--hand);font-size:26px;line-height:1.1;color:var(--forest);padding:8px 0}
 details.packwrap[open]>summary{margin-bottom:6px}
 details.packwrap .pack{margin-top:6px}
@@ -169,6 +171,7 @@ details.packwrap .pack{margin-top:6px}
     <form class="card rise d3" id="form" novalidate>
       <div class="row">
         <div><label for="people">How many people?</label><input id="people" name="people" type="number" inputmode="numeric" min="1" max="500" value="20" required></div>
+        <div><label for="suburb">Where is it?</label><select id="suburb" name="suburb" required></select></div>
       </div>
       <label id="hours-label">For how long? (hours)</label>
       <div class="hours" role="radiogroup" aria-labelledby="hours-label">
@@ -179,9 +182,12 @@ details.packwrap .pack{margin-top:6px}
         <label><input type="radio" name="hours" value="6"><span>6</span></label>
       </div>
       <div class="tag" aria-live="polite">
-        <div class="amt" id="amt">$619</div>
+        <div class="amt" id="amt">$310</div>
         <div class="sub" id="sub">20 people, 3 hours, including GST</div>
+        <div class="sub adds" id="adds" hidden></div>
       </div>
+      <label for="occasion">What's the occasion?</label>
+      <select id="occasion" name="occasion"><option value="">Choose one (optional)</option><option value="office">Office morning or meeting</option><option value="conference">Conference or training day</option><option value="celebration">Party, wedding or celebration</option><option value="community">School, club or community event</option><option value="other">Something else</option></select>
       <label for="date">Date of your event</label><input id="date" name="date" type="date" required>
       <p class="fine" id="date-note">A weekday? Pick it and we'll ring to see what we can do.</p>
       <label id="start-label">Start time</label>
@@ -205,6 +211,31 @@ details.packwrap .pack{margin-top:6px}
       </div>
       </div>
       <div id="photo-wrap" hidden><label class="check"><input type="checkbox" id="photographer"> <span>Add a photographer for the whole morning <b id="photo-price"></b></span></label><p class="fine">Photos of your morning. We confirm the details when we ring you.</p></div>
+      <details class="extras" id="extras"><summary>Extras: pastries and your logo</summary>
+        <label for="pastries">Pastries, $4.50 each</label>
+        <div class="row">
+          <div><input id="pastries" name="pastries" type="number" inputmode="numeric" min="0" max="500" value="0"></div>
+          <div><button type="button" class="linkish" id="pastries-each">One for everyone</button></div>
+        </div>
+        <p class="fine">Raspberry Danish and cinnamon scrolls. We bring exactly the number you choose.</p>
+        <div id="logo-wrap" hidden><label class="check"><input type="checkbox" id="logo"> <span>Your logo on every cup <b id="logo-price"></b></span></label><p class="fine">Send us your logo after booking and we print it on the cup labels.</p></div>
+      </details>
+      <details class="extras" id="about"><summary>About your event (optional)</summary>
+        <label for="rush">When will people want coffee?</label>
+        <select id="rush" name="rush"><option value="">Not sure</option><option value="spread">Spread across the morning</option><option value="break">All at once, at a break</option></select>
+        <label for="plant">About how many take plant milk?</label>
+        <input id="plant" name="plant" type="number" inputmode="numeric" min="0" max="500" value="0">
+        <p class="fine">Oat, almond and soy at no extra cost. We bring just enough.</p>
+        <label for="tab">Who pays for the drinks?</label>
+        <select id="tab" name="tab"><option value="host">We cover everyone (the price above)</option><option value="one-each">A drink each, then guests pay their own</option><option value="guests">Guests pay their own</option></select>
+        <p class="fine" id="tab-note" hidden>We work out that price with you on the call.</p>
+        <label for="utilities">Power and water on site?</label>
+        <select id="utilities" name="utilities"><option value="">Not sure</option><option value="both">Both</option><option value="power">Power only</option><option value="water">Water only</option><option value="neither">Neither (no problem, we bring our own)</option></select>
+        <label for="cups">Cups</label>
+        <select id="cups" name="cups"><option value="takeaway">Our takeaway cups</option><option value="own">Your own mugs</option></select>
+        <label for="access">Anything about getting in? (optional)</label>
+        <input id="access" name="access" maxlength="120" placeholder="Stairs, parking, indoors">
+      </details>
       <p class="perhead" id="perhead"></p>
       <div id="anchor" hidden></div>
       <details class="packwrap"><summary>Four mornings? See the Office Club</summary>
@@ -213,7 +244,7 @@ details.packwrap .pack{margin-top:6px}
         <table class="cmp" aria-label="Four single mornings compared with the Office Club">
           <thead><tr><th></th><th>Four single mornings</th><th>Office Club</th></tr></thead>
           <tbody>
-            <tr><th>You pay</th><td id="cmp-single">$1,832</td><td id="cmp-pack"><strong>$1,832</strong></td></tr>
+            <tr><th>You pay</th><td id="cmp-single">$1,240</td><td id="cmp-pack"><strong>$1,240</strong></td></tr>
             <tr><th>Length of mornings</th><td id="cmp-len-single">3 hours each</td><td><strong id="cmp-len-pack">3 hours each</strong></td></tr>
             <tr><th>Price locked, 12 months</th><td>no</td><td><strong>yes</strong></td></tr>
             <tr><th>A morning we can't deliver</th><td>refund or new date</td><td><strong>refund or new date</strong></td></tr>
@@ -240,10 +271,7 @@ details.packwrap .pack{margin-top:6px}
         <div><label for="phone">Best number</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required></div>
       </div>
       <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" required>
-      <div class="row">
-        <div><label for="suburb">Suburb</label><select id="suburb" name="suburb" required></select></div>
-        <div><label for="address">Street address</label><input id="address" name="address" autocomplete="street-address" maxlength="200" required></div>
-      </div>
+      <label for="address">Street address</label><input id="address" name="address" autocomplete="street-address" maxlength="200" required>
       <label class="check"><input type="checkbox" id="offers"> Send me offers and credits. Unsubscribe any time.</label>
       <div id="heard-wrap" hidden>
         <label for="heard">How did you hear about us? (optional)</label>
@@ -252,7 +280,7 @@ details.packwrap .pack{margin-top:6px}
       <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" id="website" tabindex="-1" autocomplete="off"></label></div>
       <button type="submit" class="go" id="go">Get my price and hold my date</button>
       <p class="ref-note" id="ref-note" hidden>A friend sent you, so your first morning is 10% off. Send your details and we will thank them.</p>
-      <p class="after">We ring you today to confirm. Travel is free within 50 km.</p>
+      <p class="after">We ring you today to confirm.</p>
       <div class="msg" id="msg" role="alert" hidden></div>
     </form>
 
@@ -268,7 +296,7 @@ details.packwrap .pack{margin-top:6px}
         </ol>
         <div class="proof" id="proof" hidden></div>
         <details><summary>Is anything charged now?</summary><p>No. Nothing is charged before we confirm. Prices include GST.</p></details>
-        <details><summary>How far do you travel?</summary><p>Free within 50 km of our base. Further out, we confirm a small charge on the call.</p></details>
+        <details><summary>How far do you travel?</summary><p>Free within 50 km of our base in Tea Gardens. Further out it is $1 for each extra km, and your price above already includes it.</p></details>
         <details><summary>What if plans change?</summary><p>Change or cancel up to 24 hours ahead from your own page. The full amount goes to your next booking.</p></details>
         <details><summary>How many people can you serve?</summary><p>From 1 to 500.</p></details>
       </section>
@@ -301,7 +329,7 @@ document.getElementById("ref-note").hidden = !referralCode;
 // Which door brought the visitor (first utm tag, 90 days). Untagged visitors are asked once, in one optional tap.
 const source = (() => { try { return window.WanderSource.captureSource(location.search, store, Date.now()); } catch (err) { return null; } })();
 document.getElementById("heard-wrap").hidden = !!source || !!referralCode;
-const { quote, packPrice, contractTerms } = window.WanderQuote;
+const { quote, packPrice, contractTerms, travelFee, outOfHoursFee, pastriesFee } = window.WanderQuote;
 const peopleEl = document.getElementById("people"), msg = document.getElementById("msg"), go = document.getElementById("go");
 const hours = () => Number(document.querySelector('input[name="hours"]:checked').value);
 // Numbers from the Wander website's price finder (?people=45&hours=4): start the form there, so nobody types them twice.
@@ -324,6 +352,32 @@ function updatePhoto() {
 if (PHOTO_RATE) {
   try { if (/^[2-6]$/.test(new URLSearchParams(location.search).get("photo") || "")) photoBox.checked = true; } catch (err) {}
   document.addEventListener("change", updatePhoto); updatePhoto();
+}
+// Your logo on the cups: the box exists only when config.js sets WANDER_LOGO_RATE (whole dollars a morning, GST included).
+const LOGO_RATE = Number.isInteger(window.WANDER_LOGO_RATE) && window.WANDER_LOGO_RATE > 0 && window.WANDER_LOGO_RATE <= 1000 ? window.WANDER_LOGO_RATE : 0;
+const logoBox = document.getElementById("logo");
+if (LOGO_RATE) { document.getElementById("logo-wrap").hidden = false; document.getElementById("logo-price").textContent = "+$" + LOGO_RATE; }
+const pastriesEl = document.getElementById("pastries");
+const pastryCount = () => { const v = Number(pastriesEl.value); return Number.isInteger(v) && v >= 0 && v <= 500 ? v : 0; };
+document.getElementById("pastries-each").addEventListener("click", () => { const n = validPeople(); if (n) { pastriesEl.value = String(n); showQuote(); } });
+// Everything on top of the coffee for one morning, each from a rule Sam set: travel past 50 km (from the suburb), out of hours
+// (from the start time), pastries and the logo. km is null for "Somewhere else": that travel is confirmed on the call.
+function extrasFor(h) {
+  const suburb = document.getElementById("suburb").value;
+  const km = suburb ? WanderRules.travelKmFor(suburb, "") : undefined;
+  const travel = suburb ? travelFee(km) : 0;
+  const late = outOfHoursFee(document.getElementById("start").value, h);
+  const pastries = pastriesFee(pastryCount());
+  const logo = LOGO_RATE && logoBox.checked ? LOGO_RATE : 0;
+  return { travel: travel || 0, travelUnknown: travel === null, late, pastries, pastryCount: pastryCount(), logo, total: (travel || 0) + late + pastries + logo };
+}
+function extrasWords(x) {
+  const out = [];
+  if (x.travel) out.push("travel " + money(x.travel));
+  if (x.late) out.push("out of hours " + money(x.late));
+  if (x.pastries) out.push(x.pastryCount + " pastries " + money(x.pastries));
+  if (x.logo) out.push("your logo " + money(x.logo));
+  return out;
 }
 // Which door of the Wander website this visit came through (a to z, 0 to 9, - and _, 20 characters at most). A request field of its own, never a utm tag.
 const fromDoor = (() => { try { const v = new URLSearchParams(location.search).get("from") || ""; return /^[a-z0-9_-]{1,20}$/.test(v) ? v : ""; } catch (err) { return ""; } })();
@@ -365,7 +419,13 @@ function showQuote() {
   const aheadTerm = aheadChosen ? contractTerms(n, h).find((t) => String(t.months) === document.getElementById("contract-term").value) : null;
   // The tag is the whole price: with the photographer ticked it includes the photographer (a paid-ahead term is priced without one).
   const photoCost = n && PHOTO_RATE && photoBox.checked && !aheadTerm ? PHOTO_RATE * h : 0;
-  const amtText = n ? money((aheadTerm ? aheadTerm.total : quote(n, h)) + photoCost) : "$ ...";
+  // Extras are per morning, on a single morning or each 4-Pack morning; a paid-ahead term is priced without them.
+  const x = extrasFor(h), extra = n && !aheadTerm ? x.total : 0;
+  const amtText = n ? money((aheadTerm ? aheadTerm.total : quote(n, h)) + photoCost + extra) : "$ ...";
+  const words = n && !aheadTerm ? extrasWords(x) : [];
+  const adds = document.getElementById("adds");
+  adds.textContent = (words.length ? "Coffee " + money(quote(n, h)) + ", plus " + words.join(", ") + "." : "") + (n && !aheadTerm && x.travelUnknown ? " Travel past 50 km is confirmed on the call." : "");
+  adds.hidden = !adds.textContent;
   // The brand font has no dollar sign, so the currency symbol is set in the body font.
   document.getElementById("amt").innerHTML = amtText.replace(/^\$/, '<span class="cur">$</span>');
   // Only a paid-ahead term needs a line here (what each morning costs and the monthly amount); a single morning says its price once, in the tag.
@@ -388,7 +448,8 @@ function showQuote() {
   document.getElementById("contractline").textContent =
     `For ${n} ${n === 1 ? "person" : "people"}, ${h} hours a morning: each morning is ${money(quote(n, h))}, the same as a single morning.`;
 }
-document.addEventListener("input", showQuote); photoBox.addEventListener("change", showQuote); showQuote();
+document.addEventListener("input", showQuote); document.addEventListener("change", showQuote); showQuote();
+document.getElementById("tab").addEventListener("change", () => { document.getElementById("tab-note").hidden = document.getElementById("tab").value === "host"; });
 // Choosing the 4-Pack opens its comparison; choosing a single morning folds it away.
 document.querySelectorAll('input[name="package"]').forEach((el) => el.addEventListener("change", () => {
   const chosen = document.querySelector('input[name="package"]:checked').value;
@@ -425,6 +486,8 @@ let openDays = null, openHoursFor = 0, openThrough = "";
 const niceDay = (d) => new Date(d + "T12:00:00+11:00").toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", timeZone: "Australia/Sydney" });
 const clock = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + (m % 60 === 0 ? "00" : "30");
 function usualTimes(h) { const out = []; for (let m = 7 * 60; m <= 16 * 60; m += 30) if (WanderRules.withinTradingHours(clock(m), h)) out.push(clock(m)); return out; }
+// Starts outside 7 am to 4 pm, from 6 am and finishing by 6 pm: each carries the out-of-hours fee and is confirmed on the call.
+function outOfHoursTimes(h) { const out = []; for (let m = 6 * 60; m + h * 60 <= 18 * 60; m += 30) if (!WanderRules.withinTradingHours(clock(m), h)) out.push(clock(m)); return out; }
 // How many of the next 30 days still have a free morning: real figures from the store, shown only when the store answers.
 function showDaysLeft() {
   const el = field("days-left");
@@ -463,8 +526,9 @@ function renderChips(times) {
   if (!field("date").value) { box.innerHTML = '<span class="fine">Pick a date first</span>'; return; }
   times.forEach((t) => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.textContent = pretty(t); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(sel.value === t));
-    b.addEventListener("click", () => { sel.value = t; box.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-checked", String(c === b))); });
+    const fee = outOfHoursFee(t, hours());
+    b.type = "button"; b.className = "chip"; b.textContent = pretty(t) + (fee ? " +" + money(fee) : ""); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(sel.value === t));
+    b.addEventListener("click", () => { sel.value = t; box.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-checked", String(c === b))); showQuote(); });
     box.appendChild(b);
   });
 }
@@ -484,6 +548,8 @@ async function refreshStartTimes() {
     else note_ = times.length + " start times are free that day.";
   }
   if (times.length === 0) times = usualTimes(h);
+  // Our usual hours first, then the out-of-hours starts (each shows its fee), so the first choice never carries a fee.
+  times = times.filter((t) => !outOfHoursFee(t, h)).sort().concat(times.concat(outOfHoursTimes(h)).filter((t, i, all) => outOfHoursFee(t, h) && all.indexOf(t) === i).sort());
   const keep = sel.value;
   sel.innerHTML = '<option value="">Pick a start time</option>' + times.map((t) => '<option value="' + t + '">' + t + "</option>").join("");
   if (times.indexOf(keep) >= 0) sel.value = keep;
@@ -513,6 +579,9 @@ function bookingPayload() {
     source: source ? source.source : (referralCode ? "referral" : ""), medium: source ? source.medium : (referralCode ? "referral" : ""),
     campaign: source ? source.campaign : "", heard: field("heard").value,
     photographer: PHOTO_RATE && photoBox.checked ? hours() : 0, from: fromDoor,
+    occasion: field("occasion").value, pastries: pastryCount(), logo: !!(LOGO_RATE && logoBox.checked),
+    rush: field("rush").value, plantMilk: (() => { const v = Number(field("plant").value); return Number.isInteger(v) && v >= 0 && v <= 500 ? v : 0; })(),
+    tab: field("tab").value, utilities: field("utilities").value, cups: field("cups").value, access: field("access").value.trim(),
   };
 }
 function bookingProblem(p) {
@@ -543,9 +612,16 @@ function showSent(p, hold) {
     : "We have your request. We confirm the date when we ring.";
   const ahead = /^Prepaid contract/.test(p.package), four = p.package === "Office Club 4-Pack";
   const photoCost = p.photographer > 0 ? PHOTO_RATE * p.photographer : 0;
-  const price = ahead ? "" : four ? money(packPrice(p.people, p.hours)) + " for four mornings" : money(quote(p.people, p.hours) + photoCost);
+  const x = extrasFor(p.hours);
+  const price = ahead ? "" : four ? money(packPrice(p.people, p.hours) + 4 * x.total) + " for four mornings" : money(quote(p.people, p.hours) + photoCost + x.total);
   const rows = [["Date", longDay(p.date)], ["Start", pretty(p.startTime)], ["People", String(p.people)], ["Hours", String(p.hours)]];
   if (photoCost) rows.push(["Photographer", p.photographer + " hours, " + money(photoCost) + (four ? " a morning" : "")]);
+  if (!ahead) {
+    if (x.travel) rows.push(["Travel", money(x.travel) + (four ? " a morning" : "")]);
+    if (x.late) rows.push(["Out of hours", money(x.late) + (four ? " a morning" : "")]);
+    if (x.pastries) rows.push(["Pastries", x.pastryCount + ", " + money(x.pastries) + (four ? " a morning" : "")]);
+    if (x.logo) rows.push(["Your logo", money(x.logo) + (four ? " a morning" : "")]);
+  }
   rows.push(["Where", p.address]);
   if (price) rows.push(["Price", price + ", including GST"]);
   const list = field("sent-ticket");
@@ -585,7 +661,7 @@ document.getElementById("form").addEventListener("submit", async (event) => {
   // the request still goes to us in the usual way and we confirm it.
   if (STORE_URL && !lastAttempt.hold && !p.website) {
     try {
-      const r = await postJson(STORE_URL + "?action=newhold", Object.assign({}, p, { requestId: lastAttempt.requestId, shownTotal: quote(p.people, p.hours), shownFee: 0 }), 20000);
+      const r = await postJson(STORE_URL + "?action=newhold", Object.assign({}, p, { requestId: lastAttempt.requestId, shownTotal: quote(p.people, p.hours) + extrasFor(p.hours).total, shownFee: extrasFor(p.hours).late }), 20000);
       if (r && r.ok && r.key) lastAttempt.hold = { outcome: r.outcome, key: r.key };
     } catch (err) { /* fall through: the intake alone */ }
   }

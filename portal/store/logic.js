@@ -869,6 +869,19 @@ var StoreLogic = (function () {
       fields.reasons = held.reasons;
       ["source", "medium", "campaign", "heard", "referral", "package"].forEach(function (k) { fields[k] = clean(body[k], 40); });
       fields.offers = body.offers === true;
+      // The booking page's extras (18 Dec 2026): the occasion key, a pastry count (0 to 500) and the logo on the cups. The app
+      // writes them into the booking's notes; the page's shownTotal already includes their price.
+      fields.occasion = /^(office|conference|celebration|community|other)$/.test(clean(body.occasion, 20)) ? clean(body.occasion, 20) : "";
+      fields.pastries = Number.isInteger(body.pastries) && body.pastries >= 0 && body.pastries <= 500 ? body.pastries : 0;
+      fields.logo = body.logo === true;
+      // About the event (19 Dec 2026), for the app's notes and stock: each from a fixed list, a count, or short text.
+      var pick = function (v, list) { v = clean(v, 20); return list.indexOf(v) >= 0 ? v : ""; };
+      fields.rush = pick(body.rush, ["spread", "break"]);
+      fields.plantMilk = Number.isInteger(body.plantMilk) && body.plantMilk >= 0 && body.plantMilk <= 500 ? body.plantMilk : 0;
+      fields.tab = pick(body.tab, ["host", "one-each", "guests"]);
+      fields.utilities = pick(body.utilities, ["both", "power", "water", "neither"]);
+      fields.cups = pick(body.cups, ["takeaway", "own"]);
+      fields.access = clean(body.access, 120);
       db.append("queue", { id: requestId, kind: "newhold", receivedAt: now, clientToken: key, payload: JSON.stringify({ request: fields, response: response }), acked: "no" });
       return response;
     });
