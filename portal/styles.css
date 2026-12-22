@@ -115,3 +115,4 @@ select option:disabled { color: #8a8a8a; }
 .stamps { margin: 8px 0 0; }
 .stamps span { display: inline-block; width: 30px; height: 30px; border-radius: 50%; border: 2px dashed var(--sage); margin-right: 10px; }
 .stamps span.on { background: var(--orange); border: 2px solid var(--orange-deep); }
+a.go { text-align: center; text-decoration: none; }

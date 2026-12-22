@@ -147,6 +147,7 @@ details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight
 details.packwrap>summary{cursor:pointer;font-family:var(--hand);font-size:26px;line-height:1.1;color:var(--forest);padding:8px 0}
 details.packwrap[open]>summary{margin-bottom:6px}
 details.packwrap .pack{margin-top:6px}
+#anchor{margin-top:16px}
 </style>
 </head>
 <body>
@@ -192,6 +193,7 @@ details.packwrap .pack{margin-top:6px}
         <div class="sub" id="sub">Includes GST</div>
         <div class="sub adds" id="adds" hidden></div>
       </div>
+      <div id="anchor" hidden></div>
       <label for="occasion">What's the occasion?</label>
       <select id="occasion" name="occasion"><option value="">Choose one (optional)</option><option value="office">Office morning or meeting</option><option value="conference">Conference or training day</option><option value="celebration">Party, wedding or celebration</option><option value="community">School, club or community event</option><option value="other">Something else</option></select>
       <label for="date">Date of your event</label><input id="date" name="date" type="date" required>
@@ -208,6 +210,11 @@ details.packwrap .pack{margin-top:6px}
         <label><input type="radio" name="package" value="Office Club 4-Pack"><span>Office Club: four mornings, price locked 12 months</span></label>
         <label hidden><input type="radio" name="package" value="Prepaid contract"><span>Pay ahead, 3 to 12 months</span></label>
       </div>
+      <div class="pack" id="pack" hidden>
+        <p class="packline" id="packline">The same price as four single mornings, used any time in 12 months.</p>
+        <ul class="perks"><li><strong>Price locked, 12 months.</strong> Use your four mornings any time in 12 months, with 24 hours' notice.</li><li><strong>A standing morning.</strong> We hold the same weekday and time for you each month. Tell us a week ahead to keep it.</li><li><strong>Last-minute?</strong> Book a morning with half a day's notice (two a week, when we have room).</li><li><strong>Need a break?</strong> Pause for up to 6 weeks and your 12 months moves with it.</li></ul>
+        <p class="fine">Paid up front. Cancel a morning with 24 hours' notice and it moves to another date. If we can't make one, you choose a refund or a new date.</p>
+      </div>
       <div id="contract-term-wrap" hidden>
         <label for="contract-term">How long?</label>
         <select id="contract-term" aria-label="Contract length">
@@ -217,7 +224,7 @@ details.packwrap .pack{margin-top:6px}
         </select>
       </div>
       </div>
-      <div id="photo-wrap" hidden><label class="check"><input type="checkbox" id="photographer"> <span>Add a photographer for the whole morning <b id="photo-price"></b></span></label><p class="fine">Photos of your morning. We confirm the details when we ring you.</p></div>
+      <div id="photo-wrap" hidden><label class="check"><input type="checkbox" id="photographer"> <span>Add a photographer for the whole morning <b id="photo-price"></b></span></label></div>
       <details class="extras" id="extras"><summary>Extras: pastries and your logo</summary>
         <label for="pastries">Pastries, $4.50 each</label>
         <div class="row">
@@ -244,24 +251,6 @@ details.packwrap .pack{margin-top:6px}
         <input id="access" name="access" maxlength="120" placeholder="Stairs, parking, indoors">
       </details>
       <p class="perhead" id="perhead"></p>
-      <div id="anchor" hidden></div>
-      <details class="packwrap"><summary>Four mornings? See the Office Club</summary>
-      <div class="pack" id="pack">
-        <div class="packhead"><strong>Office Club</strong> <span class="badge">price locked 12 months</span></div>
-        <table class="cmp" aria-label="Four single mornings compared with the Office Club">
-          <thead><tr><th></th><th>Four single mornings</th><th>Office Club</th></tr></thead>
-          <tbody>
-            <tr><th>You pay</th><td id="cmp-single">$1,240</td><td id="cmp-pack"><strong>$1,240</strong></td></tr>
-            <tr><th>Length of mornings</th><td id="cmp-len-single">3 hours each</td><td><strong id="cmp-len-pack">3 hours each</strong></td></tr>
-            <tr><th>Price locked, 12 months</th><td>no</td><td><strong>yes</strong></td></tr>
-            <tr><th>A morning we can't deliver</th><td>refund or new date</td><td><strong>refund or new date</strong></td></tr>
-          </tbody>
-        </table>
-        <p class="packline" id="packline">The same price as four single mornings, used any time in 12 months.</p>
-        <ul class="perks"><li><strong>A standing morning.</strong> We hold the same weekday and time for you each month. Tell us a week ahead to keep it.</li><li><strong>Last-minute?</strong> Book a morning with half a day's notice (two a week, when we have room).</li><li><strong>Need a break?</strong> Pause for up to 6 weeks and your 12 months moves with it.</li></ul>
-        <p class="fine">Paid up front. Pick the dates now or any time in 12 months, with 24 hours' notice. Cancel a morning with 24 hours' notice and it moves to another date.</p>
-      </div>
-      </details>
       <details class="packwrap" id="contractwrap" hidden><summary>Regular mornings? See paying ahead</summary>
       <div class="pack" id="contract">
         <div class="packhead"><strong>Office Club, paid ahead</strong></div>
@@ -286,9 +275,9 @@ details.packwrap .pack{margin-top:6px}
         <select id="heard" name="heard"><option value="">Choose one</option><option value="van">Saw the van</option><option value="flyer">A flyer</option><option value="instagram">Instagram</option><option value="friend">A friend</option><option value="search">Searching online</option><option value="website">The Wander website</option><option value="other">Something else</option></select>
       </div>
       <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" id="website" tabindex="-1" autocomplete="off"></label></div>
-      <button type="submit" class="go" id="go">Get my price and hold my date</button>
+      <button type="submit" class="go" id="go">Hold my date</button>
       <p class="ref-note" id="ref-note" hidden>A friend sent you, so your first morning is 10% off. Send your details and we will thank them.</p>
-      <p class="after">We ring you today to confirm.</p>
+      <p class="after">We hold your date if it's free, then ring you today to confirm. Nothing is charged before then.</p>
       <div class="msg" id="msg" role="alert" hidden></div>
     </form>
 
@@ -297,16 +286,9 @@ details.packwrap .pack{margin-top:6px}
         <h2>Good to <span>know</span></h2>
         <div id="cases" hidden></div>
         <p class="left" id="days-left" hidden></p>
-        <ol class="steps">
-          <li><span>Pick people and hours. Your price shows at once.</span></li>
-          <li><span>Send your details. We hold your date if it is free.</span></li>
-          <li><span>We ring you today to confirm. You pay after that.</span></li>
-        </ol>
         <div class="proof" id="proof" hidden></div>
-        <details><summary>Is anything charged now?</summary><p>No. Nothing is charged before we confirm. Prices include GST.</p></details>
         <details><summary>How far do you travel?</summary><p>Free within 50 km of our base in Tea Gardens. Further out it is $1 for each extra km, and your price above already includes it.</p></details>
         <details><summary>What if plans change?</summary><p>Change or cancel up to 24 hours ahead from your own page. The full amount goes to your next booking.</p></details>
-        <details><summary>How many people can you serve?</summary><p>From 1 to 500.</p></details>
       </section>
     </div>
   </div>
@@ -444,12 +426,8 @@ function showQuote() {
   if (!n) return;
   // The 4-Pack is four mornings at the length chosen, at list price.
   const pack = packPrice(n, h);
-  document.getElementById("cmp-single").textContent = money(pack);
-  document.getElementById("cmp-pack").innerHTML = "<strong>" + money(pack) + "</strong>";
-  document.getElementById("cmp-len-single").textContent = h + " hours each";
-  document.getElementById("cmp-len-pack").textContent = h + " hours each";
   document.getElementById("packline").textContent =
-    `For ${n} ${n === 1 ? "person" : "people"}: ${money(pack)} for four mornings of ${h} hours, paid once.`;
+    `For ${n} ${n === 1 ? "person" : "people"}: ${money(pack)} for four mornings of ${h} hours. The same price as four single mornings.`;
   // Paying ahead: the same single-morning price for every morning in the term, with free service hours the app sizes (quote.js mirrors it).
   document.getElementById("contract-rows").innerHTML = contractTerms(n, h)
     .map((t) => `<tr><th>${t.months} months</th><td>${t.mornings}</td><td><strong>${money(t.total)}</strong><br><span class="fine">or ${money(t.monthly)} a month</span></td><td>${t.freeHours} ${t.freeHours === 1 ? "hour" : "hours"}</td></tr>`)
@@ -459,11 +437,10 @@ function showQuote() {
 }
 document.addEventListener("input", showQuote); document.addEventListener("change", showQuote); showQuote();
 document.getElementById("tab").addEventListener("change", () => { document.getElementById("tab-note").hidden = document.getElementById("tab").value === "host"; });
-// Choosing the 4-Pack opens its comparison; choosing a single morning folds it away.
+// Choosing the Office Club shows what it adds; choosing a single morning hides it again.
 document.querySelectorAll('input[name="package"]').forEach((el) => el.addEventListener("change", () => {
   const chosen = document.querySelector('input[name="package"]:checked').value;
-  const pack = document.querySelector("details.packwrap:not(#contractwrap)");
-  if (pack) pack.open = chosen === "Office Club 4-Pack";
+  document.getElementById("pack").hidden = chosen !== "Office Club 4-Pack";
   const contract = document.getElementById("contractwrap");
   if (contract) contract.open = chosen === "Prepaid contract";
   document.getElementById("contract-term-wrap").hidden = chosen !== "Prepaid contract";

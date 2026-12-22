@@ -4,9 +4,9 @@ const fs = require("fs");
 const html = fs.readFileSync(__dirname + "/index.html", "utf8"), tap = fs.readFileSync(__dirname + "/tap.html", "utf8");
 const T = require("./track.js");
 
-test("the Office Club is the old 4-Pack: same stored value, new visible name, three real perks", () => {
+test("the Office Club is the old 4-Pack: same stored value, new visible name, real perks", () => {
   assert.ok(/<input type="radio" name="package" value="Office Club 4-Pack"><span>Office Club: four mornings, price locked 12 months<\/span>/.test(html));
-  assert.ok(html.includes("<summary>Four mornings? See the Office Club</summary>"));
+  assert.ok(/<div class="pack" id="pack" hidden>/.test(html), "shown only once the Office Club is chosen");
   assert.ok(!/4-Pack<\/strong>|>4-Pack, price|See the 4-Pack/.test(html), "no visible 4-Pack name is left");
   const perks = (html.match(/<ul class="perks">[\s\S]*?<\/ul>/) || [""])[0];
   for (const w of ["A standing morning.", "Last-minute?", "Need a break?"]) assert.ok(perks.includes(w), w);

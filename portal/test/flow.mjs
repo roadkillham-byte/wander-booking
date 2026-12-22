@@ -56,7 +56,7 @@ await check("a plain decline goes to what happens next, with no penalty", async 
   await page.waitForSelector("text=What happens next");
   const txt = await page.innerText("#app");
   if (!txt.includes("We reply within 24 hours")) throw new Error("reply promise missing");
-  if (!txt.includes("We will send a payment link once we are trading")) throw new Error("held-only copy missing");
+  if (!txt.includes("Once we confirm, we send you a payment link")) throw new Error("held-only copy missing");
   if (!txt.includes("Copy my referral link")) throw new Error("referral line missing");
   await noOverflowAndNoJunk("Confirmed");
 });
@@ -149,8 +149,10 @@ await check("a bad link shows a plain message, never an error page", async () =>
 });
 
 // ---- Free times, honest failures, and the referral wording (client feedback, 14 Nov 2026) ----
-const DAY = "2026-12-22";
-const FULL = "2026-12-23";
+// A Tuesday two to three weeks out and the Wednesday after it, so the check never goes stale.
+const isoIn = (n) => { const d = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Australia/Sydney" }) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 14 + ((2 - d.getUTCDay() + 7) % 7) + n); return d.toISOString().slice(0, 10); };
+const DAY = isoIn(0);
+const FULL = isoIn(1);
 // A check that makes the network fail on purpose: the browser's own "failed to load" console lines are expected there.
 const expectFailures = (fn) => async () => { const keep = errors.length; try { await fn(); } finally { errors.length = keep; await page.unroute("**/api?action=request").catch(() => {}); await page.unroute("**/api?action=session").catch(() => {}); } };
 // The suburb pick is required (the store works the travel distance out from it); pick one when the form did not seed it.
