@@ -39,7 +39,7 @@ main{position:relative;z-index:1;margin-top:-34px;padding-bottom:64px}
 .card{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:22px;box-shadow:6px 6px 0 var(--ink)}
 h2{font-family:var(--hand);font-weight:400;font-size:34px;line-height:1;margin:0 0 14px;color:var(--forest)}
 h2 span{color:var(--orange)}
-label{display:block;font-size:16px;letter-spacing:.04em;text-transform:uppercase;color:var(--forest);margin:14px 0 6px}
+label{display:block;font-size:18px;color:var(--forest);margin:14px 0 6px}
 input,textarea,select{width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:10px;padding:12px 12px}
 input:focus,textarea:focus,select:focus,button:focus-visible,.hours input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
 textarea{min-height:76px;resize:vertical}
@@ -85,12 +85,19 @@ button[disabled]{opacity:.6;cursor:progress}
 .sent h3{font-family:var(--hand);font-weight:400;font-size:28px;margin:18px 0 8px;color:var(--forest)}
 .sent-lead{font-size:20px;margin:0 0 12px}
 .sent-ticket{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;padding:14px 16px;border:2px dashed var(--forest);border-radius:12px;background:#fff9ef}
-.sent-ticket dt{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--forest)}
+.sent-ticket dt{font-size:15px;color:var(--forest)}
 .sent-ticket dd{margin:0;font-weight:700}
 .linkish{width:auto;margin:0;padding:0;font-family:var(--body);font-size:17px;color:var(--forest);background:none;border:0;border-radius:0;box-shadow:none;text-decoration:underline;cursor:pointer}
 .linkish:hover,.linkish:active{transform:none;box-shadow:none}
 footer{font-size:16px;color:var(--line)}
-footer.wrap{margin-top:56px;padding-bottom:40px}
+footer.wrap{margin-top:56px;padding:28px 24px 40px;background:var(--sage);border-radius:38px 38px 0 0;color:var(--cream);box-shadow:inset 0 0 0 100vw #17463870}
+footer.wrap a{color:inherit;text-underline-offset:3px}
+.contact{display:flex;flex-wrap:wrap;gap:6px 20px}
+@media(max-width:640px){.contact{flex-direction:column;align-items:flex-start}footer .social a{display:inline-block;padding:10px 0}}
+.band,.sent h2{background:var(--sage);color:var(--cream);margin:26px -22px 18px;padding:18px 22px 26px;border-radius:0 0 50% 50%/0 0 18px 18px}
+.sent h2{margin-top:-22px;border-radius:12px 12px 50% 50%/12px 12px 18px 18px}
+.good h2{background:var(--sage);color:var(--cream);margin:-22px -22px 20px;padding:20px 22px 24px;border-radius:12px 12px 50% 10% / 12px 12px 20px 8px}
+.good h2 span{color:inherit}
 footer a{color:var(--forest)}
 footer .social{margin:14px 0 0}
 [hidden]{display:none!important}
@@ -101,7 +108,7 @@ footer .social{margin:14px 0 0}
 
 .pack{margin-top:16px;border:2px dashed var(--forest);border-radius:12px;padding:14px;background:#fff9ef}
 .packhead{font-family:var(--hand);font-size:26px;line-height:1.1;margin-bottom:8px}
-.badge{font-family:var(--body);font-size:13px;letter-spacing:.12em;text-transform:uppercase;background:var(--orange);color:#fff;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.badge{font-family:var(--body);font-size:13px;background:var(--orange);color:#fff;padding:2px 8px;border-radius:999px;vertical-align:middle}
 .cmp{width:100%;border-collapse:collapse;font-size:15px}
 .cmp th,.cmp td{padding:6px 8px;border-bottom:1px solid #e3d8c8;text-align:left;vertical-align:top}
 .cmp thead th{font-size:13px;color:var(--sage-deep)}
@@ -183,7 +190,7 @@ details.packwrap .pack{margin-top:6px}
       </div>
       <div class="tag" aria-live="polite">
         <div class="amt" id="amt">$310</div>
-        <div class="sub" id="sub">20 people, 3 hours, including GST</div>
+        <div class="sub" id="sub">Includes GST</div>
         <div class="sub adds" id="adds" hidden></div>
       </div>
       <label for="occasion">What's the occasion?</label>
@@ -194,6 +201,7 @@ details.packwrap .pack{margin-top:6px}
       <p id="start-note" hidden></p>
       <div class="chips" id="start-chips" role="radiogroup" aria-labelledby="start-label"><span class="fine">Pick a date first</span></div>
       <select id="start" name="start" hidden><option value="">Pick a date first</option></select>
+      <h2 class="band">Make it yours</h2>
       <div id="pkg-wrap">
       <label id="pkg-label">One morning or four?</label>
       <div class="pkg" role="radiogroup" aria-labelledby="pkg-label">
@@ -266,6 +274,7 @@ details.packwrap .pack{margin-top:6px}
         <p class="fine">Pay it all at once or monthly. Book as many of your paid mornings as you like, any time in the term, and your price is held the whole way. Free service hours unlock after half your mornings, and you can pause for up to 6 weeks. Any mornings you don't use are refunded. The 6 and 12 month terms are paid by bank transfer (3 months can be card too). Nothing is charged online: choose this, send the form and we'll ring you to set it up.</p>
       </div>
       </details>
+      <h2 class="band">Your details</h2>
       <div class="row">
         <div><label for="name">Name</label><input id="name" name="name" autocomplete="name" maxlength="80" required></div>
         <div><label for="phone">Best number</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required></div>
@@ -305,9 +314,8 @@ details.packwrap .pack{margin-top:6px}
 </main>
 
 <footer class="wrap">
-  <p>Already booked with us? Open the private link in your email to see or change your morning.</p>
-  <a href="privacy.html">Privacy</a> · Wander Coffee Van · ABN 62 731 017 112 · 0492 801 058 · <a href="mailto:wandermcco@gmail.com">wandermcco@gmail.com</a>
-  <p class="social">Find us on <a href="https://www.instagram.com/_wander_coffee_/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@wandercoffee_" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.facebook.com/profile.php?id=61593748618172" target="_blank" rel="noopener">Facebook</a> · <a href="https://x.com/WanderCoffeeAu" target="_blank" rel="noopener">X</a> · <a href="https://www.youtube.com/@WanderCoffeeAu" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.linkedin.com/in/wander-coffee-4b628144b/" target="_blank" rel="noopener">LinkedIn</a></p>
+  <div class="contact"><span><a href="privacy.html">Privacy</a></span><span>Wander Coffee Van</span><span>ABN 62 731 017 112</span><span>0492 801 058</span><span><a href="mailto:wandermcco@gmail.com">wandermcco@gmail.com</a></span></div>
+  <p class="social"><a href="https://www.instagram.com/_wander_coffee_/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@wandercoffee_" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.facebook.com/profile.php?id=61593748618172" target="_blank" rel="noopener">Facebook</a> · <a href="https://x.com/WanderCoffeeAu" target="_blank" rel="noopener">X</a> · <a href="https://www.youtube.com/@WanderCoffeeAu" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.linkedin.com/in/wander-coffee-4b628144b/" target="_blank" rel="noopener">LinkedIn</a></p>
 </footer>
 
 <script src="config.js"></script>
@@ -431,7 +439,9 @@ function showQuote() {
   // Only a paid-ahead term needs a line here (what each morning costs and the monthly amount); a single morning says its price once, in the tag.
   document.getElementById("perhead").textContent = aheadTerm ? `${aheadTerm.mornings} mornings at ${money(quote(n, h))} each, or ${money(aheadTerm.monthly)} a month.` : "";
   showAnchor(n, h);
-  document.getElementById("sub").textContent = n ? (aheadTerm ? `${aheadTerm.months} months paid ahead: ${n} ${n === 1 ? "person" : "people"}, ${h} hours a morning, including GST` : `${n} ${n === 1 ? "person" : "people"}, ${h} hours${photoCost ? ", with a " + h + "-hour photographer" : ""}, including GST`) : "Enter 1 to 500 people";
+  document.getElementById("sub").textContent = !n ? "Enter 1 to 500 people"
+    : aheadTerm ? `${aheadTerm.months} months paid ahead, including GST`
+    : photoCost ? `Includes GST, with a ${h}-hour photographer` : "Includes GST";
   if (!n) return;
   // The 4-Pack is four mornings at the length chosen, at list price.
   const pack = packPrice(n, h);
