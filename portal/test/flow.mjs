@@ -504,6 +504,7 @@ await check("the plan comparison describes the 4-Pack without bonus time", async
   await page.waitForSelector("#app h2");
   const t = await page.innerText("#app");
   if (/bonus/i.test(t)) throw new Error("bonus mentioned: " + t);
+  if (/Billed after|Prepaid 4-Pack/.test(t)) throw new Error("the Office Club is paid up front, once: " + t);
   if (!t.includes("Four mornings, paid up front, for the price of four singles.")) throw new Error("wrong compare copy");
 });
 

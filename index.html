@@ -95,8 +95,8 @@ footer.wrap a{color:inherit;text-underline-offset:3px}
 .contact{display:flex;flex-wrap:wrap;gap:6px 20px}
 @media(max-width:640px){.contact{flex-direction:column;align-items:flex-start}footer .social{display:flex;flex-direction:column;align-items:flex-start;font-size:0}footer .social a{font-size:16px;padding:10px 0}}
 .band,.sent h2{background:var(--sage);color:var(--cream);margin:26px -22px 18px;padding:18px 22px 26px;border-radius:0 0 50% 50%/0 0 18px 18px}
-.good h2{background:var(--sage);color:var(--cream);margin:-22px -22px 20px;padding:20px 22px 24px;border-radius:12px 12px 50% 10% / 12px 12px 20px 8px}
-.good h2 span{color:inherit}
+.good h2,.why h2{background:var(--sage);color:var(--cream);margin:-22px -22px 20px;padding:20px 22px 24px;border-radius:12px 12px 50% 10% / 12px 12px 20px 8px}
+.good h2 span,.why h2 span{color:inherit}
 footer a{color:var(--forest)}
 footer .social{margin:14px 0 0}
 [hidden]{display:none!important}
@@ -131,7 +131,7 @@ section.good details p{margin:8px 0 0}
 #start-note.low,#date-note.low{color:var(--orange)}
 @media(max-width:560px){header{padding:12px 0 50px}.mark img{width:150px}h1{font-size:40px;margin:12px 0 6px}.lede{font-size:18px}main{margin-top:-30px}.tag .amt{font-size:72px}.tag{margin:14px 0 4px;padding:12px 16px 10px 32px}#people{font-size:36px}}
 .perhead{margin:6px 0 0;font-size:18px;font-weight:700;color:var(--forest)}
-.anchor{margin:4px 0 0;font-size:17px;color:var(--ink)}
+.anchor{margin:0;padding:10px 0;font-size:17px;color:var(--ink)}.anchor+.anchor{border-top:1.5px dashed rgba(116,93,78,.45)}
 .case{margin:0 0 14px;padding:12px 14px;border:2px solid var(--forest);border-radius:12px;background:#fff9ef}
 .case h3{margin:0 0 6px;font-family:var(--hand);font-weight:400;font-size:26px;color:var(--forest)}
 .case p{margin:4px 0}
@@ -147,7 +147,6 @@ details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight
 details.packwrap>summary{cursor:pointer;font-family:var(--hand);font-size:26px;line-height:1.1;color:var(--forest);padding:8px 0}
 details.packwrap[open]>summary{margin-bottom:6px}
 details.packwrap .pack{margin-top:6px}
-#anchor{margin-top:16px}
 </style>
 </head>
 <body>
@@ -193,7 +192,6 @@ details.packwrap .pack{margin-top:6px}
         <div class="sub" id="sub">Includes GST</div>
         <div class="sub adds" id="adds" hidden></div>
       </div>
-      <div id="anchor" hidden></div>
       <label for="occasion">What's the occasion?</label>
       <select id="occasion" name="occasion"><option value="">Choose one (optional)</option><option value="office">Office morning or meeting</option><option value="conference">Conference or training day</option><option value="celebration">Party, wedding or celebration</option><option value="community">School, club or community event</option><option value="other">Something else</option></select>
       <label for="date">Date of your event</label><input id="date" name="date" type="date" required>
@@ -277,7 +275,6 @@ details.packwrap .pack{margin-top:6px}
       <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" id="website" tabindex="-1" autocomplete="off"></label></div>
       <button type="submit" class="go" id="go">Hold my date</button>
       <p class="ref-note" id="ref-note" hidden>A friend sent you, so your first morning is 10% off. Send your details and we will thank them.</p>
-      <p class="after">We hold your date if it's free, then ring you today to confirm. Nothing is charged before then.</p>
       <div class="msg" id="msg" role="alert" hidden></div>
     </form>
 
@@ -289,6 +286,10 @@ details.packwrap .pack{margin-top:6px}
         <div class="proof" id="proof" hidden></div>
         <details><summary>How far do you travel?</summary><p>Free within 50 km of our base in Tea Gardens. Further out it is $1 for each extra km, and your price above already includes it.</p></details>
         <details><summary>What if plans change?</summary><p>Change or cancel up to 24 hours ahead from your own page. The full amount goes to your next booking.</p></details>
+      </section>
+      <section class="card why" id="why" hidden>
+        <h2>Why <span>Wander?</span></h2>
+        <div id="anchor"></div>
       </section>
     </div>
   </div>
@@ -377,7 +378,8 @@ const money2 = (v) => "$" + v.toFixed(2);
 // group. A comparison is shown only where Wander is cheaper (the coffee-only exception named a bowl each; no bowls since 9 Dec 2026). A comparison
 // that makes Wander look dearer for the same thing is not shown, and neither is one that does not cover this group.
 function showAnchor(n, h) {
-  const box = document.getElementById("anchor");
+  // The "Why Wander?" card under Good to know (Sam, 23 Dec 2026); hidden when there is nothing fair to compare.
+  const box = document.getElementById("anchor"), card = document.getElementById("why");
   box.textContent = "";
   const ours = n ? quote(n, h) : 0;
   (window.WANDER_ANCHORS || []).forEach((a) => {
@@ -398,7 +400,7 @@ function showAnchor(n, h) {
       (Array.isArray(a.wontInclude) && a.wontInclude.length ? " They usually leave out: " + a.wontInclude.join(", ") + "." : "");
     box.appendChild(p);
   });
-  box.hidden = box.childNodes.length === 0;
+  card.hidden = box.childNodes.length === 0;
 }
 function validPeople() { const n = Number(peopleEl.value); return Number.isInteger(n) && n >= 1 && n <= 500 ? n : null; }
 function showQuote() {
