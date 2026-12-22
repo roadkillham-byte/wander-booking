@@ -131,7 +131,8 @@ section.good details p{margin:8px 0 0}
 #start-note.low,#date-note.low{color:var(--orange)}
 @media(max-width:560px){header{padding:12px 0 50px}.mark img{width:150px}h1{font-size:40px;margin:12px 0 6px}.lede{font-size:18px}main{margin-top:-30px}.tag .amt{font-size:72px}.tag{margin:14px 0 4px;padding:12px 16px 10px 32px}#people{font-size:36px}}
 .perhead{margin:6px 0 0;font-size:18px;font-weight:700;color:var(--forest)}
-.anchor{margin:0;padding:10px 0;font-size:17px;color:var(--ink)}.anchor+.anchor{border-top:1.5px dashed rgba(116,93,78,.45)}
+.anchor{margin:0 0 4px}
+.why dl{margin:0}.why dt{font-weight:700;color:var(--forest)}.why dd{margin:2px 0 0;font-size:17px}.why dd+dt{margin-top:12px;padding-top:12px;border-top:1.5px dashed rgba(116,93,78,.45)}
 .case{margin:0 0 14px;padding:12px 14px;border:2px solid var(--forest);border-radius:12px;background:#fff9ef}
 .case h3{margin:0 0 6px;font-family:var(--hand);font-weight:400;font-size:26px;color:var(--forest)}
 .case p{margin:4px 0}
@@ -222,8 +223,8 @@ details.packwrap .pack{margin-top:6px}
         </select>
       </div>
       </div>
-      <div id="photo-wrap" hidden><label class="check"><input type="checkbox" id="photographer"> <span>Add a photographer for the whole morning <b id="photo-price"></b></span></label></div>
-      <details class="extras" id="extras"><summary>Extras: pastries and your logo</summary>
+      <details class="extras" id="extras"><summary>Extras: photographer, pastries and your logo</summary>
+        <div id="photo-wrap" hidden><label class="check"><input type="checkbox" id="photographer"> <span>Add a photographer for the whole morning <b id="photo-price"></b></span></label></div>
         <label for="pastries">Pastries, $4.50 each</label>
         <div class="row">
           <div><input id="pastries" name="pastries" type="number" inputmode="numeric" min="0" max="500" value="0"></div>
@@ -287,9 +288,22 @@ details.packwrap .pack{margin-top:6px}
         <details><summary>How far do you travel?</summary><p>Free within 50 km of our base in Tea Gardens. Further out it is $1 for each extra km, and your price above already includes it.</p></details>
         <details><summary>What if plans change?</summary><p>Change or cancel up to 24 hours ahead from your own page. The full amount goes to your next booking.</p></details>
       </section>
-      <section class="card why" id="why" hidden>
+      <section class="card why" id="why">
         <h2>Why <span>Wander?</span></h2>
-        <div id="anchor"></div>
+        <dl>
+          <dt>What's this going to cost me?</dt>
+          <dd id="anchor"></dd>
+          <dt>What if you don't show up?</dt>
+          <dd>You get every dollar back. And if we're 15 minutes late, your first hour is free.</dd>
+          <dt>Is this more work for me?</dt>
+          <dd>Not a bit. We set up, pour and pack down, so you get to enjoy your morning too. No power or water? We bring our own.</dd>
+          <dt>Will everyone find something they like?</dt>
+          <dd>Coffee, tea and hot chocolate, with oat, almond and soy at no extra cost. Kids get a free babyccino.</dd>
+          <dt>Will the coffee actually be good?</dt>
+          <dd>It's what we care about most. If yours isn't quite right, we remake it or refund it on the spot.</dd>
+          <dt>What if I'm not ready to commit?</dt>
+          <dd>Hold your date anyway. You don't pay a cent until we've talked it through.</dd>
+        </dl>
       </section>
     </div>
   </div>
@@ -340,7 +354,7 @@ function updatePhoto() {
   document.getElementById("photo-price").textContent = "+$" + (PHOTO_RATE * hours()).toLocaleString("en-AU");
 }
 if (PHOTO_RATE) {
-  try { if (/^[2-6]$/.test(new URLSearchParams(location.search).get("photo") || "")) photoBox.checked = true; } catch (err) {}
+  try { if (/^[2-6]$/.test(new URLSearchParams(location.search).get("photo") || "")) { photoBox.checked = true; document.getElementById("extras").open = true; } } catch (err) {}
   document.addEventListener("change", updatePhoto); updatePhoto();
 }
 // Your logo on the cups: the box exists only when config.js sets WANDER_LOGO_RATE (whole dollars a morning, GST included).
@@ -373,34 +387,26 @@ function extrasWords(x) {
 const fromDoor = (() => { try { const v = new URLSearchParams(location.search).get("from") || ""; return /^[a-z0-9_-]{1,20}$/.test(v) ? v : ""; } catch (err) { return ""; } })();
 const money = (n) => "$" + n.toLocaleString("en-AU");
 const money2 = (v) => "$" + v.toFixed(2);
-// Fair comparisons, from real figures Sam keeps in config.js (WANDER_ANCHORS). Each is one line of totals for this visitor's
-// numbers. A package with tiers (guests, hours, price) is priced the way its seller prices it: the smallest tier that covers the
-// group. A comparison is shown only where Wander is cheaper (the coffee-only exception named a bowl each; no bowls since 9 Dec 2026). A comparison
-// that makes Wander look dearer for the same thing is not shown, and neither is one that does not cover this group.
+// The first answer in "Why Wander?": this visitor's own numbers against real figures Sam keeps in config.js (WANDER_ANCHORS). A package with
+// tiers is priced the way its seller prices it: the smallest tier that covers the group. Shown only where Wander is cheaper.
 function showAnchor(n, h) {
-  // The "Why Wander?" card under Good to know (Sam, 23 Dec 2026); hidden when there is nothing fair to compare.
-  const box = document.getElementById("anchor"), card = document.getElementById("why");
+  const box = document.getElementById("anchor");
   box.textContent = "";
-  const ours = n ? quote(n, h) : 0;
+  const say = (text) => { const p = document.createElement("p"); p.className = "anchor"; p.textContent = text; box.appendChild(p); };
+  if (!n) { say("Tell us how many people and you'll see your price straight away."); return; }
+  // Ours includes the fees this visitor cannot avoid (travel past 50 km, out of hours), so it never undercuts their own price tag.
+  const x = extrasFor(h), ours = quote(n, h) + x.travel + x.late;
+  let shown = 0;
   (window.WANDER_ANCHORS || []).forEach((a) => {
-    if (!n) return;
-    let theirs = 0, which = "";
+    let theirs = 0;
     if (Array.isArray(a.tiers) && a.tiers.length) {
-      const t = a.tiers.slice().sort((x, y) => x.guests - y.guests).find((x) => x.guests >= n && x.hours >= h);
-      if (!t) return;
-      theirs = t.price; which = ` (their ${t.guests}-${a.unit || "guest"} ${t.hours >= 8 ? "all-day" : t.hours + "-hour"} package${a.note ? ", " + a.note : ""})`;
+      const t = a.tiers.slice().sort((p, q) => p.guests - q.guests).find((t) => t.guests >= n && t.hours >= h);
+      if (t) theirs = t.price;
     } else if (a.perPerson > 0) theirs = a.perPerson * n;
-    if (!(theirs > 0)) return;
-    const cheaper = ours <= theirs;
-    if (!cheaper) return;
-    const p = document.createElement("p");
-    p.className = "anchor";
-    p.textContent = `${a.label || "A typical package"}: ${money(theirs)}${which}. Wander: ${money(ours)}` +
-      "." +
-      (Array.isArray(a.wontInclude) && a.wontInclude.length ? " They usually leave out: " + a.wontInclude.join(", ") + "." : "");
-    box.appendChild(p);
+    if (!(theirs > ours)) return;
+    say(`${a.label || "A typical package"} can run you ${money(theirs)}. ` + (shown++ ? `We're still ${money(ours)}.` : `Wander? Only ${money(ours)}.`));
   });
-  card.hidden = box.childNodes.length === 0;
+  say(`${shown ? "That's" : money(ours) + ","} GST included, and ${n === 1 ? "you can drink" : `all ${n} of you can drink`} as much as you like.`);
 }
 function validPeople() { const n = Number(peopleEl.value); return Number.isInteger(n) && n >= 1 && n <= 500 ? n : null; }
 function showQuote() {
