@@ -73,6 +73,13 @@ await check("the removed copy is gone and the numbers from the Wander site arriv
 await check("on a phone the price is on the first screen, before any scrolling", async () => {
   const { page, ctx } = await open("held");
   await page.setViewportSize({ width: 390, height: 800 });
+  const aligned = await page.evaluate(() => {
+    const contacts = [...document.querySelectorAll("footer .contact span")];
+    return contacts.length === 5 && new Set(contacts.map(el => el.getBoundingClientRect().left)).size === 1
+      && getComputedStyle(document.querySelector('label[for="people"]')).textTransform === "none";
+  });
+  if (!aligned || /Already booked|Find us on/.test(await page.innerText("footer"))) throw new Error("mobile footer or label regression");
+  if ((await page.innerText("#sub")) !== "Includes GST") throw new Error("price repeats form choices");
   const box = await page.locator("#amt").boundingBox();
   if (!box) throw new Error("no price box");
   if (box.y + box.height > 800) throw new Error("the price ends at " + Math.round(box.y + box.height) + "px, below the 800px fold");
