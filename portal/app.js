@@ -608,8 +608,7 @@
     var packs = packFor(20, 3);
     var items = [
       ["Team Morning", "One morning for your team, booked as you need it.", "From " + money(p2) + " for 20 people, 2 hours, incl. GST."],
-      ["Office Club", "Four mornings a month for a team of 20. Billed after each morning.", money(p2) + " a morning at 2 hours."],
-      ["Prepaid 4-Pack", "Four mornings, paid up front, for the price of four singles.", packs ? money(packs.price) + " for 20 people, 3 hours." : ""],
+      ["Office Club", "Four mornings, paid up front, for the price of four singles. Use them any time in 12 months.", packs ? money(packs.price) + " for 20 people, 3 hours." : ""],
       ["Function Day", "A flat rate for a launch, open day or school event.", money(p3) + " for 20 people, 3 hours, incl. GST."],
     ];
     var rows = items.map(function (it) {
