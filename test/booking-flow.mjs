@@ -86,6 +86,19 @@ await check("on a phone the price is on the first screen, before any scrolling",
   await ctx.close();
 });
 
+await check("Why Wander? talks to the visitor with their own numbers, and its price never undercuts the tag", async () => {
+  const { page, ctx } = await open("held");
+  await page.fill("#people", "20"); await page.check('input[name="hours"][value="3"]', { force: true });
+  const text = async () => (await page.innerText("#anchor")).replace(/\s+/g, " ");
+  if (!(await text()).includes("A coffee cart can run you $550. Wander? Only $310.")) throw new Error(await text());
+  if (!(await text()).includes("all 20 of you")) throw new Error(await text());
+  await page.fill("#people", "500");
+  if (/coffee cart/.test(await text()) || !(await page.isVisible("#why"))) throw new Error("no cart package covers 500, but the card stays: " + (await text()));
+  await page.fill("#people", "");
+  if (!/how many people/.test(await text())) throw new Error("no number: " + (await text()));
+  await ctx.close();
+});
+
 await check("the date and start time come straight after the price, before the package choice and the contact details", async () => {
   const { page, ctx } = await open("held");
   const order = await page.evaluate(() => ["amt", "date", "start-chips", "pkg-wrap", "name"].map((id) => document.getElementById(id).getBoundingClientRect().top));
@@ -117,6 +130,8 @@ await check("ticking the photographer updates the price tag (and unticking puts 
   const base = await page.evaluate(() => window.WanderQuote.quote(45, 4));
   const tag = async () => (await page.innerText("#amt")).replace(/\s+/g, "");
   if ((await tag()) !== money(base)) throw new Error("starting tag " + (await tag()) + " is not " + money(base));
+  if (await page.isVisible("#photographer")) throw new Error("the photographer belongs inside Extras");
+  await page.click("#extras > summary");
   await page.check("#photographer");
   if ((await tag()) !== money(base + 320)) throw new Error("tag with photographer is " + (await tag()) + ", expected " + money(base + 320));
   if (!/with a 4-hour photographer/.test(await page.innerText("#sub"))) throw new Error("the line under the price does not say so: " + (await page.innerText("#sub")));
