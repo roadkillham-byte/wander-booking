@@ -148,7 +148,7 @@ await check("from the confirmation, the form comes back with the details still i
   if (!(await page.isVisible("#form"))) throw new Error("form not back");
   if ((await page.inputValue("#name")) !== "Test Person") throw new Error("details lost");
   if (await page.isDisabled("#go")) throw new Error("button still disabled");
-  if (!/Get my price/.test(await page.innerText("#go"))) throw new Error("button label not restored: " + (await page.innerText("#go")));
+  if (!/Hold my date/.test(await page.innerText("#go"))) throw new Error("button label not restored: " + (await page.innerText("#go")));
   await ctx.close();
 });
 

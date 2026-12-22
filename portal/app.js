@@ -100,16 +100,16 @@
     // The funnel screens have no menu: nothing takes the client away from the next step. Account screens do.
     var navHtml = !opts.nav ? "" :
       '<nav class="top"><a href="#k=' + encodeURIComponent(state.k) + '&v=bookings">My bookings</a>' +
-      '<a href="#k=' + encodeURIComponent(state.k) + '&v=pack">My 4-Pack</a>' +
+      (state.session && state.session.pack ? '<a href="#k=' + encodeURIComponent(state.k) + '&v=pack">My 4-Pack</a>' : "") +
       (state.session && state.session.contract ? '<a href="#k=' + encodeURIComponent(state.k) + '&v=contract">My contract</a>' : "") +
       '<a href="#k=' + encodeURIComponent(state.k) + '&v=compare">Compare options</a>' +
       '<a href="#k=' + encodeURIComponent(state.k) + '&v=refer">Refer a team</a></nav>';
     return '<header class="band rise"><img src="assets/wander-logo.png" alt="Wander Coffee Van">' +
-      "<h1>Come Find Us</h1>" + (opts.greet ? '<p class="greet">' + esc(opts.greet) + "</p>" : "") +
-      '<ol class="trail" aria-label="Your progress">' + trail + "</ol></header>" +
+      "<h1>" + esc(opts.greet || "Come Find Us") + "</h1>" +
+      (opts.nav || opts.step == null ? "" : '<ol class="trail" aria-label="Your progress">' + trail + "</ol>") + "</header>" +
       navHtml +
       notice + stale + inner +
-      '<p class="talk"><a href="tel:' + esc(window.WANDER_PHONE_LINK) + '">Rather talk? <span>We will ring you today</span> <b class="num">' + esc(window.WANDER_PHONE_DISPLAY) + "</b></a></p>";
+      '<p class="talk"><a href="tel:' + esc(window.WANDER_PHONE_LINK) + '">Rather talk? <span>Call us on</span> <b class="num">' + esc(window.WANDER_PHONE_DISPLAY) + "</b></a></p>";
   }
 
   function promisesHtml() {
@@ -157,7 +157,7 @@
       '<p class="note">Your price is in your inbox, from wandermcco@gmail.com. Not there in a few minutes? Check your spam or junk folder.</p>' +
       '<p class="note"><a href="#k=' + encodeURIComponent(state.k) + '&v=pick">Pick a different date, time or number of people</a></p></section>';
     track("view", { v: "request-waiting" });
-    return shell(inner + promisesHtml(), { step: 1, greet: "Hi " + firstName() + "." });
+    return shell(inner, { step: 1, greet: "Hi " + firstName() + "." });
   }
 
   // A booking typed into Coffee Van by hand may have no headcount or start time; Same again needs all the details.
@@ -253,12 +253,12 @@
       "</dd><dt>People</dt><dd>" + esc(b.people) + "</dd><dt>Hours</dt><dd>" + esc(b.hours) + "</dd><dt>Where</dt><dd>" + esc(b.address) +
       '</dd></dl>' + priceHtml(b) + "</div>" + payHtml(b) + extrasHtml(b) +
       '<p class="note">' + (b.status === "confirmed"
-        ? "We will text you the day before. Need to change it? Use the links below."
+        ? "We will text you the day before."
         : "We reply within 24 hours to confirm. Nothing is charged before we confirm.") + "</p>" +
-      '<p class="note"><a href="#k=' + encodeURIComponent(state.k) + "&v=booking&b=" + encodeURIComponent(b.id) + '">Change or cancel</a></p></section>';
+      (isHome ? '<p class="note"><a href="#k=' + encodeURIComponent(state.k) + "&v=booking&b=" + encodeURIComponent(b.id) + '">Change or cancel</a></p>' : "") + "</section>";
     if (isHome) {
       track("view", { v: "held-booking" });
-      return shell(inner + clubHtml() + promisesHtml(), { step: b.status === "confirmed" ? 2 : 1, greet: "Hi " + firstName() + "." });
+      return shell(inner + clubHtml(), { step: b.paid ? 4 : b.status === "confirmed" ? 3 : 2, greet: "Hi " + firstName() + "." });
     }
     return inner;
   }
@@ -386,7 +386,7 @@
       '<p class="guarantee">If we don\'t turn up, you get a full refund.</p></div>' +
       '<p class="note">' + (paymentsOn()
         ? "You pay once, after we confirm your first morning. Valid 12 months."
-        : "We will send you a payment link once we are trading. Valid 12 months. Nothing is charged before we confirm.") + "</p>" +
+        : "We send you a payment link after we confirm your first morning. Valid 12 months.") + "</p>" +
       '<button type="button" class="go" id="pack-yes">Yes, the 4-Pack</button>' +
       '<p class="note"><button type="button" class="link" id="pack-no">No thanks, just this morning</button></p></section>';
     return shell(inner, { step: 1, greet: "One more thing, " + firstName() + "." });
@@ -398,7 +398,7 @@
     var calendarBtn = b ? '<button type="button" class="link" id="ics">Add to calendar</button>' : "";
     var inner = '<section class="rise d1"><h2 class="rule">What happens next</h2><ol class="steps">' +
       "<li>We reply within " + reply + " hours to confirm your morning.</li>" +
-      "<li>" + (paymentsOn() ? "Once we confirm, you pay the amount shown." : "We will send a payment link once we are trading.") + "</li>" +
+      "<li>" + (paymentsOn() ? "Once we confirm, you pay the amount shown." : "Once we confirm, we send you a payment link.") + "</li>" +
       "<li>We turn up" + (b ? " at " + esc(clock(b.startTime)) : "") + ". Set-up is included.</li></ol>" +
       '<p class="note">' + calendarBtn + "</p></section>" +
       '<section class="rise d2 refer"><h2 class="rule">Know a team that would love this?</h2>' +
@@ -617,7 +617,7 @@
         '<a class="link" href="#k=' + encodeURIComponent(state.k) + "&v=call&when=" + encodeURIComponent(it[0]) + '">Request this</a></li>';
     }).join("");
     track("view", { v: "compare" });
-    return shell('<section class="rise d1"><h2 class="rule">Compare options</h2><ul class="list cards">' + rows + "</ul></section>", { nav: true, greet: "Options for " + firstName() + "." });
+    return shell('<section class="rise d1"><h2 class="rule">Compare options</h2><ul class="list cards">' + rows + "</ul></section>" + (state.session && state.session.pack ? "" : contractOfferHtml()), { nav: true, greet: "Options for " + firstName() + "." });
   }
 
   function renderCall() {
