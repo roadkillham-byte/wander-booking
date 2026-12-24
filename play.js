@@ -6,7 +6,7 @@
   "use strict";
   var FEET = ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA9CAMAAADGfvrlAAAASFBMVEX////y6uL58ujx6+Lx6uH///7y6+Lx6+H//vTx6uL//PLy6+H38Ofy6uHx6+D+9+7/+/H89Ov///r79Or48efw6uHx6uD/+O7MOi9IAAAAAXRSTlMAQObYZgAAActJREFUSMe1l9m2gyAMRSuGgGJFscP//+nVCl5UhkhX8+hiAyHT8Xb7nVWsLmaBo/iCRVkKS0SEwns3M4stll2aLTBTRXDbLXCZ03dcrcu8SxX42AsL63SwOIeAx4OFx7TTBuWJhhadpZ2uAYfj9g3bYNanYJyfdRL3Y245myAZ0M8a7tPoWxKuzGeNgS2ZqocPm0A0kLktR+ucFmtYxNDtjj5lqECNg6XvkwsLtJVSoPco6uOxON/MwcpfySY82mMXC7v308WKY9JY46ftupi/3AeVhtFsRd2r9XW9YgOToaVNFHjarNVe/KoMbFsZwhioliyMb9G/5BZ+8BOnl3maMYwUC16yYZ+xgl+Bj/3BPQXFuAiWFsl0c25GdPpco/CmHhwaA+RzQ81BGRocHl5VR2ENJnpZxtg91v0J8Ds2cmudv3R8XE85dky04eyDs9TUy2S4xvzwiNkD8homnltNRg+kMtxQ1USohWYFXbyljARFhkOMJqigOtKG/+fLda+lokvOUz1QVSSe66MTcFX8eV2ern1P4ZLkc5eLtzu2vcIu/xbxyZQ/+gt20aOFd94JV9kUaHW1BpuXsLPuNcgGVvZ7srSkJ9x+Z39UNiiuC1hlfQAAAABJRU5ErkJggg==",
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADoAAAA9CAMAAADLYIqiAAAAS1BMVEX////y6uHy6uL89Ovy6+L99u3x6uHx6+H38Of///rw6+H78+ry6+Hz6+P//PP48ef////79Ovx6+L/+/L//fT/+O/x6uLw6uHy6eDycDptAAAAAXRSTlMAQObYZgAAAeZJREFUSMe1l9mWgyAMhgcMUYpjka3z/k86LrWKgixnJlft4XwkkJD8fn39j5FakDZAK1EGgHVk2wFURsxh8vqocioAKiOenU5oX05+DwsqoByF54JChVe5kjCqUlLpNxq+qN7INoZ2zw21AZZK6GIpp1u8s11WcVpt3JzAwGnQ7KQ9s3TOm569ttZdqpyMB6/a+dsuGeczowbA88YHpwDM2xmHbonlswvxogYPBX2oZLRLgbI1Epx+dg1Rn80dgm92zwobl0WzxjldxAzrjrTvrZoT22wHIoKtS5K+d9oOxQ1QYjicvSq7ZpECU34cbr/PZzNCwFD3UzETePsEu9USQtJwZM4xsf01n1fhRBqGhu2/5V4fCopMHArYdUWoPj4JLEKN18TKIvYbSslR/RaLogA9PRaXj176hq5He5NJBvprm+nX3bTtRLgYnzMJewV76IOnq6qLTCE3JNnexURAqjLG6Oj7SWWIRWeN1/dDNXinaYi5O+5wOzPRYn7ln6yJX5Vu71G0UZSnhJSKseyVlAPIwqjMECV98LgiS84En4zM0m4YeH+58gsuISuZq1PhPBBYvq4+15QsEfDeHfESoen64x2VKeP2EDMvFZmFKQ1NE1nxDbBMMcYrBPUUs+G8/fPPtl/ISiCgrw+6OgAAAABJRU5ErkJggg=="];
-  var STEP = 46, SIDE = 9, POOL = 18, LIFE = 1500;
+  var STEP = 46, SIDE = 9, POOL = 18, LIFE = 300; // gone almost at once, so the feet never sit over words (Sam, 25 Dec 2026)
   var TILT = ".go,.door,.payers span,.gear-island", VARS = ["--rx", "--ry", "--mx", "--my"];
   var ORANGE = "#f57b00", CREAM = "#f2ebe2";
 
@@ -26,7 +26,7 @@
     var m = String(rgb).match(/[\d.]+/g) || [255, 255, 255];
     return 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2] < 150 ? CREAM : ORANGE;
   }
-  if (typeof module !== "undefined" && module.exports) { module.exports = { prints: prints, footColour: footColour, STEP: STEP }; return; }
+  if (typeof module !== "undefined" && module.exports) { module.exports = { prints: prints, footColour: footColour, STEP: STEP, LIFE: LIFE }; return; }
   if (!win || !win.matchMedia || !win.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
   var still = win.matchMedia("(prefers-reduced-motion:reduce)").matches;
 
@@ -81,7 +81,7 @@
       if (next % 2 !== (p.side > 0 ? 1 : 0)) next = (next + 1) % POOL;
       var f = feet[next]; next = (next + 1) % POOL;
       f.style.background = colour; f.style.transform = "translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px) rotate(" + (p.turn + p.side * 8).toFixed(0) + "deg)";
-      if (f.animate) f.animate([{ opacity: 0 }, { opacity: .7, offset: .08 }, { opacity: .55, offset: .5 }, { opacity: 0 }], { duration: LIFE, delay: i * 25, easing: "linear" });
+      if (f.animate) f.animate([{ opacity: .6 }, { opacity: 0 }], { duration: LIFE, delay: i * 8, easing: "linear" });
     });
   }
 

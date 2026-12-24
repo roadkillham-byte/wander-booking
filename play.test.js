@@ -21,3 +21,7 @@ test("feet: cream on the greens, orange on the paper", () => {
 test("every customer page loads the shared play script", () => {
   for (const f of ["index.html", "tap.html", "privacy.html", "portal/index.html"]) assert.match(fs.readFileSync(__dirname + "/" + f, "utf8"), /<script src="(\.\.\/)?play\.js" defer>/, f);
 });
+
+test("feet fade almost at once, so they never sit over words", () => {
+  assert.ok(require("./play.js").LIFE <= 350);
+});
