@@ -112,7 +112,7 @@ footer .social{margin:14px 0 0}
 .d1{animation-delay:.08s}.d2{animation-delay:.2s}.d3{animation-delay:.34s}.d4{animation-delay:.48s}
 @keyframes rise{to{opacity:1;transform:none}}
 header .wrap{position:relative;z-index:1}
-header::before{content:"";position:absolute;inset:0;background:radial-gradient(circle 260px at var(--gx,78%) var(--gy,40%),rgba(255,217,173,.28),transparent);pointer-events:none}
+header::before{content:"";position:absolute;inset:0;background:radial-gradient(circle 260px at 78% 40%,rgba(255,217,173,.28),transparent);pointer-events:none}
 .cup{display:none}
 @media(min-width:860px){.cup{display:block;position:absolute;right:40px;bottom:-34px;width:250px;transform-origin:50% 90%;transform:rotate(var(--lean,0deg));transition:transform .35s cubic-bezier(.3,1.6,.5,1)}}
 .cup path.steam{animation:steam 3.4s ease-in-out infinite}.cup path.steam:nth-of-type(2){animation-delay:.6s}.cup path.steam:nth-of-type(3){animation-delay:1.2s}
@@ -127,8 +127,6 @@ header::before{content:"";position:absolute;inset:0;background:radial-gradient(c
 .go,.door,.payers span{transition:transform .16s ease,box-shadow .16s ease}
 .payers span{position:relative}
 .go{position:relative}
-.tilting{transform:perspective(700px) translateY(-3px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important}
-.tilting::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.3),transparent 55%)}
 .hours span,.chip{transition:transform .15s ease,font-size .15s ease,padding .15s ease}
 @media(hover:hover){.hours input:not(:checked)+span:hover,.chip:hover{transform:translateY(-3px)}.card{transition:box-shadow .2s ease}.stack .card:hover{box-shadow:9px 9px 0 var(--ink)}}
 .why details{border-top:1px dashed var(--line);padding:9px 0}.why details:first-of-type{border-top:0}
@@ -349,7 +347,7 @@ details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight
 <script src="referral.js"></script>
 <script src="source.js"></script>
 <script src="boot.js"></script>
-<script src="flair.js" defer></script>
+<script src="play.js" defer></script>
 <script src="portal/rules.js"></script>
 <script src="portal/suburbs.js"></script>
 <script>
