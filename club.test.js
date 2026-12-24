@@ -64,7 +64,7 @@ test("tap.html offers every rating the private feedback form with no reward, sep
 test("booking page: plain headline (no weekend wording, no sure-thing line) and a date note that tells a weekday from a weekend", () => {
   assert.ok(/<h1[^>]*>A morning your people/.test(html));
   assert.ok(!/weekend morning|sure thing/i.test(html), "the removed phrases stay removed");
-  assert.ok(/id="date-note"/.test(html) && /A weekday: we can't promise it yet/.test(html) && /A weekend date: we'll do our best to hold it/.test(html));
+  assert.ok(/id="date-note"/.test(html) && /A weekday: I can't promise it yet/.test(html) && /A weekend date: I'll do my best to hold it/.test(html));
   const dayNote = new Function("return " + html.slice(html.indexOf("function dayNote"), html.indexOf('field("date").addEventListener("change", () =>')).trim().replace(/^function dayNote/, "function"))();
   assert.equal(dayNote("2026-11-21").weekday, false, "Saturday");
   assert.equal(dayNote("2026-11-22").weekday, false, "Sunday");

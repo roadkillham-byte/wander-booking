@@ -67,8 +67,8 @@ test("the booking page shows no price before we have talked (Sam, 24 Dec 2026)",
   const body = html.slice(html.indexOf("<body"), html.indexOf("<script src="));
   assert.doesNotMatch(body, /\$\s?\d/);
   assert.doesNotMatch(html, /See your price|Prepaid contract|id="amt"/);
-  assert.doesNotMatch(html, /Sam will ring/i); // client copy says "we"
-  assert.match(body, /That's pouring time only\. We set up before it and pack down after it\./);
+  assert.doesNotMatch(html, /Sam will ring/i); // client copy says "I", never the name
+  assert.match(body, /That's pouring time only\. I set up before it and pack down after it\./);
   for (const v of ["host", "one-each", "guests"]) assert.ok(body.includes('name="tab" value="' + v + '"'), v);
 });
 

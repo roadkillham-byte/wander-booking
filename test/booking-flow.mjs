@@ -144,7 +144,7 @@ await check("a held request replaces the form with a plain confirmation and a wo
   await page.waitForSelector("#sent:not([hidden])");
   if (await page.isVisible("#form")) throw new Error("the form is still showing");
   const text = await page.innerText("#sent");
-  for (const need of ["Your date is held!", "is yours: coffee for 45 people", "nobody else can book that time", "We work out your price", "wandermcco@gmail.com", "spam or junk", "0400 000 111", "1 Test Street", "45", "4"]) if (!text.includes(need)) throw new Error("missing: " + need);
+  for (const need of ["Your date is held!", "is yours: coffee for 45 people", "nobody else can book that time", "I work out your price", "wandermcco@gmail.com", "spam or junk", "0400 000 111", "1 Test Street", "45", "4"]) if (!text.includes(need)) throw new Error("missing: " + need);
   const href = await page.getAttribute("#sent-page", "href");
   if (href !== "portal/#k=KEY0123456789abcdef") throw new Error("link is " + href);
   if (sent.newhold.length !== 1 || sent.intake.length !== 1) throw new Error("expected one hold and one intake, got " + sent.newhold.length + "/" + sent.intake.length);
@@ -173,7 +173,7 @@ await check("a request the store could not hold says it was sent, not held", asy
   await page.waitForSelector("#sent:not([hidden])");
   const text = await page.innerText("#sent");
   if (!text.includes("Got it!") || text.includes("is held")) throw new Error("wrong headline: " + text.slice(0, 60));
-  if (!text.includes("We sort out the date when we ring")) throw new Error("no confirm-on-the-call line");
+  if (!text.includes("I sort out the date when I ring")) throw new Error("no confirm-on-the-call line");
   await ctx.close();
 });
 
