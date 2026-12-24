@@ -176,8 +176,9 @@ export function startMock(port = 4180, { db = seededDb() } = {}) {
       return send(404, { ok: false, error: "unknown-action" });
     }
     const rel = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname.slice(1));
-    const file = normalize(join(here, rel));
-    if (!file.startsWith(here) || file.includes("node_modules") || file.includes(".git")) { res.writeHead(403); return res.end(); }
+    const shared = rel === "play.js";   // lives one folder up, shared with the booking page
+    const file = shared ? join(here, "..", "play.js") : normalize(join(here, rel));
+    if ((!shared && !file.startsWith(here)) || file.includes("node_modules") || file.includes(".git")) { res.writeHead(403); return res.end(); }
     try {
       let data = await readFile(file);
       // The page's config points at the live store; the local mock always serves the page against its own /api.

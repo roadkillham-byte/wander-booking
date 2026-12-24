@@ -23,3 +23,9 @@ The customer portal now lives in `portal/` (it used to be the `wander-customer-p
 journey are in `portal/` (`cd portal && node --test`). The old portal address keeps working through a redirect page.
 
 Suburb names and postcodes in `portal/nsw-suburbs.json` come from [GeoNames](https://www.geonames.org), CC BY 4.0.
+
+## Play (25 Dec 2026)
+
+`play.js` is the cursor play for every customer page: Wander's duck feet from the van menu, tilting buttons and cards, the leaning cup,
+and questions that open on hover. The website (`wander-home`) carries an identical copy at `assets/vendor/play.js`. Change it here,
+then copy it across, so both sites feel the same. Mouse only; off for reduced motion.
