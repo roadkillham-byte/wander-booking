@@ -144,8 +144,8 @@ const FULL = isoIn(1);
 const expectFailures = (fn) => async () => { const keep = errors.length; try { await fn(); } finally { errors.length = keep; await page.unroute("**/api?action=request").catch(() => {}); await page.unroute("**/api?action=session").catch(() => {}); } };
 // The suburb pick is required (the store works the travel distance out from it); pick one when the form did not seed it.
 async function submitPick() {
-  const chosen = await page.inputValue('#pick select[name="suburb"]');
-  if (!chosen) await page.selectOption('#pick select[name="suburb"]', "tea-gardens");
+  const chosen = await page.inputValue('#pick input[name="suburb"]');
+  if (!chosen) { await page.fill('#pick input[name="suburbSearch"]', "Tea Gard"); await page.click("#pick .suburb-list li"); }
   await page.click('#pick button[type="submit"]');
 }
 const clockTexts = async () => page.$$eval('#pick select[name="startTime"] option', (os) => os.map((o) => ({ v: o.value, off: o.disabled, t: o.textContent })));

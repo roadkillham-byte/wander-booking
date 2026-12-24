@@ -40,6 +40,11 @@ main{position:relative;z-index:1;margin-top:-34px;padding-bottom:64px}
 h2{font-family:var(--hand);font-weight:400;font-size:34px;line-height:1;margin:0 0 14px;color:var(--forest)}
 h2 span{color:var(--orange)}
 label{display:block;font-size:18px;color:var(--forest);margin:14px 0 6px}
+.suburb-wrap{position:relative}
+.suburb-list{position:absolute;z-index:20;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;max-height:300px;overflow-y:auto;background:#fff;border:2px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.suburb-list li::before,.suburb-list li::after{content:none}
+.suburb-list li{margin:0;padding:11px 10px;display:block;background:none;border-radius:7px;cursor:pointer;color:var(--ink);text-align:left}
+.suburb-list li[aria-selected=true],.suburb-list li:hover{background:#e4ebdd}
 input,textarea,select{width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:10px;padding:12px 12px}
 input:focus,textarea:focus,select:focus,button:focus-visible,.hours input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
 textarea{min-height:76px;resize:vertical}
@@ -106,6 +111,37 @@ footer .social{margin:14px 0 0}
 .rise{opacity:0;transform:translateY(14px);animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards}
 .d1{animation-delay:.08s}.d2{animation-delay:.2s}.d3{animation-delay:.34s}.d4{animation-delay:.48s}
 @keyframes rise{to{opacity:1;transform:none}}
+header .wrap{position:relative;z-index:1}
+header::before{content:"";position:absolute;inset:0;background:radial-gradient(circle 260px at var(--gx,78%) var(--gy,40%),rgba(255,217,173,.28),transparent);pointer-events:none}
+.cup{display:none}
+@media(min-width:860px){.cup{display:block;position:absolute;right:40px;bottom:-34px;width:250px;transform-origin:50% 90%;transform:rotate(var(--lean,0deg));transition:transform .35s cubic-bezier(.3,1.6,.5,1)}}
+.cup path.steam{animation:steam 3.4s ease-in-out infinite}.cup path.steam:nth-of-type(2){animation-delay:.6s}.cup path.steam:nth-of-type(3){animation-delay:1.2s}
+@keyframes steam{0%,100%{opacity:.35;transform:translateY(5px)}50%{opacity:1;transform:translateY(-6px)}}
+.doors{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin:0 0 18px}
+.door{position:relative;overflow:hidden;text-align:left;font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:14px 15px;cursor:pointer;box-shadow:5px 5px 0 var(--ink)}
+.door b{display:block;font-family:var(--hand);font-weight:400;font-size:clamp(23px,6vw,32px);line-height:1.05;color:var(--forest)}
+.door .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}.door .more>span{overflow:hidden}
+.door:hover .more,.door:focus-visible .more,.door[aria-pressed=true] .more{grid-template-rows:1fr}
+.door[aria-pressed=true]{background:var(--forest);color:var(--cream)}.door[aria-pressed=true] b{color:#ffd9ad}
+@media(hover:none){.door .more{grid-template-rows:1fr}}
+.go,.door,.payers span{transition:transform .16s ease,box-shadow .16s ease}
+.payers span{position:relative}
+.go{position:relative}
+.tilting{transform:perspective(700px) translateY(-3px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important}
+.tilting::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.3),transparent 55%)}
+.hours span,.chip{transition:transform .15s ease,font-size .15s ease,padding .15s ease}
+@media(hover:hover){.hours input:not(:checked)+span:hover,.chip:hover{transform:translateY(-3px)}.card{transition:box-shadow .2s ease}.stack .card:hover{box-shadow:9px 9px 0 var(--ink)}}
+.why details{border-top:1px dashed var(--line);padding:9px 0}.why details:first-of-type{border-top:0}
+.why summary{cursor:pointer;color:var(--forest);font-weight:700}.why details p{margin:6px 0 2px}
+details[open]>p{animation:unfold .25s ease}
+@keyframes unfold{from{opacity:0;transform:translateY(-6px)}}
+.when{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:520px){.when{grid-template-columns:repeat(4,1fr)}}
+.when label{margin:0;font-size:inherit}.when input{position:absolute;opacity:0;width:1px;height:1px}
+.when span{display:block;text-align:center;border:2px solid var(--line);border-radius:10px;padding:10px 4px;background:#fff;cursor:pointer}
+.when input:checked+span{background:var(--forest);border-color:var(--forest);color:var(--cream)}
+.when input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
+.ring-now{text-align:center;margin:14px 0 0}
+@media(prefers-reduced-motion:reduce){.cup,.cup path.steam,details[open]>p,.door .more{animation:none;transition:none}}
 @media(prefers-reduced-motion:reduce){.rise{animation:none;opacity:1;transform:none}html{scroll-behavior:auto}button{transition:none}}
 
 .pack{margin-top:16px;border:2px dashed var(--forest);border-radius:12px;padding:14px;background:#fff9ef}
@@ -146,7 +182,12 @@ details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight
   <div class="wrap">
     <div class="mark rise"><img src="assets/wander-logo.png" alt="Wander" width="700" height="237"></div>
     <h1 class="rise d1">A morning your people <em>talk about.</em></h1>
-    <p class="lede rise d2">Tell me roughly what you're planning. I'll work out the rest with you.</p>
+    <p class="lede rise d2">Leave your number or a rough plan. I'll work out the rest with you.</p>
+    <svg class="cup" id="hero-cup" viewBox="0 0 200 220" fill="none" stroke="#4d3b31" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g stroke="#f2ebe2"><path class="steam" d="M74 58c-9-13 9-19 0-34"/><path class="steam" d="M100 52c-9-13 9-19 0-36"/><path class="steam" d="M126 58c-9-13 9-19 0-34"/></g>
+      <path fill="#4d3b31" d="M46 86q2-14 12-14h84q10 0 12 14z"/><path fill="#f2ebe2" d="M50 90h100l-12 116q-38 8-76 0z"/><path fill="#f57b00" d="M55 122h90l-5 46H60z"/>
+      <path stroke="#f2ebe2" d="M78 140q6 12 11 0q5 12 11 0M112 140q6 12 11 0"/>
+    </svg>
   </div>
 </header>
 
@@ -166,10 +207,37 @@ details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight
       <a class="go" id="sent-page" href="portal/">Open your page</a>
       <p class="fine"><button type="button" class="linkish" id="sent-again">Change something or send another request</button></p>
     </section>
-    <form class="card rise d3" id="form" novalidate>
+    <div>
+    <section class="card sent" id="call-sent" role="status" tabindex="-1" hidden>
+      <p class="sent-mark" aria-hidden="true">✓</p>
+      <h2>Talk soon!</h2>
+      <p class="sent-lead" id="call-lead"></p>
+      <p class="fine">Can't wait? Ring me on <a href="tel:+61492801058">0492 801 058</a>.</p>
+    </section>
+    <div class="doors rise d3" id="doors">
+      <button type="button" class="door" id="door-call" aria-pressed="true" aria-controls="call-form"><b>Let's just talk</b><span class="more"><span>Leave your number and I'll ring. Nothing to prepay.</span></span></button>
+      <button type="button" class="door" id="door-plan" aria-pressed="false" aria-controls="form"><b>Get a price</b><span class="more"><span>Share the plan and I'll price it for you.</span></span></button>
+    </div>
+    <form class="card" id="call-form" novalidate>
+      <div class="row">
+        <div><label for="call-name">Name</label><input id="call-name" autocomplete="name" maxlength="80" required></div>
+        <div><label for="call-phone">Best number</label><input id="call-phone" type="tel" autocomplete="tel" maxlength="30" required></div>
+      </div>
+      <label for="call-about">What are you after?</label>
+      <select id="call-about"><option value="chat">Not sure yet, let's talk</option><option value="guests">Come to my event, guests buy their own</option><option value="price">A price for my event</option><option value="regular">Regular coffee at my work</option></select>
+      <label id="when-label">When should I ring?</label>
+      <div class="when" role="radiogroup" aria-labelledby="when-label"><label><input type="radio" name="call-when" value="any" checked><span>Any time</span></label><label><input type="radio" name="call-when" value="morning"><span>Morning</span></label><label><input type="radio" name="call-when" value="afternoon"><span>Afternoon</span></label><label><input type="radio" name="call-when" value="evening"><span>Evening</span></label></div>
+      <label for="call-note">Anything I should know? (optional)</label>
+      <input id="call-note" maxlength="300" placeholder="Markets in March, a birthday, a job site...">
+      <input id="call-website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+      <button type="submit" class="go" id="call-go">Call me back</button>
+      <div class="msg" id="call-msg" role="alert" hidden></div>
+      <p class="ring-now">Or ring me now: <a href="tel:+61492801058">0492 801 058</a></p>
+    </form>
+    <form class="card" id="form" novalidate hidden>
       <div class="row">
         <div><label for="people">How many people?</label><input id="people" name="people" type="number" inputmode="numeric" min="1" max="500" value="20" required></div>
-        <div><label for="suburb">Where is it?</label><select id="suburb" name="suburb" required></select></div>
+        <div><label for="suburb-search">Where is it?</label><div class="suburb-wrap"><input id="suburb-search" type="text" placeholder="Type your suburb" maxlength="60" required><input id="suburb" name="suburb" type="hidden"></div></div>
       </div>
       <label id="hours-label">How long should I pour for? (hours)</label>
       <div class="hours" role="radiogroup" aria-labelledby="hours-label">
@@ -246,6 +314,7 @@ details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight
       <p class="ref-note" id="ref-note" hidden>A friend sent you, so your first morning is 10% off. Send your details and I will thank them.</p>
       <div class="msg" id="msg" role="alert" hidden></div>
     </form>
+    </div>
 
     <div class="stack">
       <section class="card rise d4 good">
@@ -258,20 +327,12 @@ details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight
       </section>
       <section class="card why" id="why">
         <h2>Why <span>Wander?</span></h2>
-        <dl>
-          <dt>What's this going to cost me?</dt>
-          <dd>That depends on your numbers, your hours and who's buying. Tell me the rough plan and I'll give you one clear price, GST included.</dd>
-          <dt>What if you don't show up?</dt>
-          <dd>You get every dollar back. And if I'm 15 minutes late, your first hour is free.</dd>
-          <dt>Is this more work for me?</dt>
-          <dd>Not a bit. I set up, pour and pack down, so you get to enjoy your morning too. No power or water? I bring my own.</dd>
-          <dt>Will everyone find something they like?</dt>
-          <dd>Coffee, tea and hot chocolate, with oat, almond and soy at no extra cost. Kids get a free babyccino.</dd>
-          <dt>Will the coffee actually be good?</dt>
-          <dd>It's what I care about most. If yours isn't quite right, I remake it or refund it on the spot.</dd>
-          <dt>What if I'm not ready to commit?</dt>
-          <dd>Send it anyway. It's only a rough plan, and you don't pay a cent until you've said yes.</dd>
-        </dl>
+        <details><summary>What's this going to cost me?</summary><p>That depends on your numbers, your hours and who's buying. Tell me the rough plan and I'll give you one clear price, GST included. If your guests buy their own, there's nothing to prepay per head.</p></details>
+        <details><summary>What if you don't show up?</summary><p>You get every dollar back. And if I'm 15 minutes late, your first hour is free.</p></details>
+        <details><summary>Is this more work for me?</summary><p>Not a bit. I set up, pour and pack down, so you get to enjoy your morning too. No power or water? I bring my own.</p></details>
+        <details><summary>Will everyone find something they like?</summary><p>Coffee, tea and hot chocolate, with oat, almond and soy at no extra cost. Kids get a free babyccino.</p></details>
+        <details><summary>Will the coffee actually be good?</summary><p>It's what I care about most. If yours isn't quite right, I remake it or refund it on the spot.</p></details>
+        <details><summary>What if I'm not ready to commit?</summary><p>Leave your number and we'll just talk. You don't pay a cent until you've said yes.</p></details>
       </section>
     </div>
   </div>
@@ -288,7 +349,9 @@ details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight
 <script src="referral.js"></script>
 <script src="source.js"></script>
 <script src="boot.js"></script>
+<script src="flair.js" defer></script>
 <script src="portal/rules.js"></script>
+<script src="portal/suburbs.js"></script>
 <script>
 // The price below is Wander's Catering Rate Card (quote.js). Requests go to Wander's booking intake (config.js), which
 // emails the quote and alerts Wander. If tracking is configured it records what visitors do here, never what they
@@ -367,8 +430,7 @@ async function postJson(url, body, ms) {
 }
 
 // Suburb: how far the van travels. The store works the distance out from this pick; the page never sends a number.
-field("suburb").innerHTML = '<option value="">Pick your suburb</option>' +
-  WanderRules.SUBURBS.map((s) => '<option value="' + s.key + '">' + s.label + "</option>").join("") + '<option value="other">Somewhere else</option>';
+const suburbBox = WanderSuburbs.attach(field("suburb-search"), field("suburb"), () => field("suburb").dispatchEvent(new Event("change", { bubbles: true })));
 
 // Start time: the times the van is really free that day, from the store. If the store is not answering, the usual times are
 // offered instead and the request is simply confirmed by us.
@@ -454,8 +516,6 @@ function dayNote(date) {
 }
 field("date").addEventListener("change", () => { const n = dayNote(field("date").value), el = field("date-note"); el.textContent = n.text; el.className = n.weekday ? "fine low" : "fine"; });
 field("date").addEventListener("change", refreshStartTimes);
-// "Somewhere else" needs the town, so the box for it opens.
-field("suburb").addEventListener("change", () => { const other = field("suburb").value === "other"; if (other) field("about").open = true; field("address-label").textContent = other ? "Which town, or the street address" : "Street address, if you know it"; });
 // A dated link (?date=2027-01-09, from Coffee Van's "Copy booking link") opens with that day picked. A bad or past date is ignored.
 (() => { try {
   const d = new URLSearchParams(location.search).get("date") || "";
@@ -467,9 +527,9 @@ ensureOpenDays(hours());
 document.querySelectorAll('input[name="hours"]').forEach((el) => el.addEventListener("change", () => { openHoursFor = 0; ensureOpenDays(hours()); refreshStartTimes(); }));
 
 function bookingPayload() {
-  const pkg = document.querySelector('input[name="package"]:checked'), sub = field("suburb");
+  const pkg = document.querySelector('input[name="package"]:checked');
   // The address is optional: without one, the suburb they picked is what we know.
-  const place = field("address").value.trim() || (sub.value && sub.value !== "other" ? sub.options[sub.selectedIndex].text : "");
+  const place = WanderSuburbs.placeFor(field("address").value, suburbBox.picked());
   return {
     action: "booking", website: field("website").value,
     name: field("name").value.trim(), phone: field("phone").value.trim(), email: field("email").value.trim(),
@@ -491,8 +551,7 @@ function bookingProblem(p) {
   if (!p.date) return "Please pick a rough date. You can change it later.";
   if (p.date < todaySydney()) return "That date has passed. Pick a date from today on.";
   if (!p.startTime) return "Please pick a rough start time.";
-  if (!p.suburb) return "Please pick your suburb.";
-  if (!p.address) return "Which town is it? Add it under \u201cTell me more\u201d.";
+  if (!p.suburb) return "Please pick your suburb from the list.";
   if (!p.people) return "Enter 1 to 500 people above.";
   if (!p.tab) return "Tell me who's buying the coffee.";
   return "";
@@ -504,6 +563,32 @@ const GO_LABEL = go.textContent;
 const longDay = (d) => new Date(d + "T12:00:00+11:00").toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long", timeZone: "Australia/Sydney" });
 // After a request goes through: the form gives way to a plain confirmation, so nobody is left looking at a greyed-out button wondering
 // whether it worked. It says what was asked, what happens next, and where the email will come from.
+// Two ways in: a call back (the default, two boxes) or the whole plan. A link that already carries a plan opens the plan.
+function openDoor(plan) {
+  field("form").hidden = !plan; field("call-form").hidden = plan;
+  field("door-plan").setAttribute("aria-pressed", String(plan)); field("door-call").setAttribute("aria-pressed", String(!plan));
+}
+field("door-call").addEventListener("click", () => openDoor(false));
+field("door-plan").addEventListener("click", () => openDoor(true));
+try { const q = new URLSearchParams(location.search); openDoor(["people", "hours", "date", "photo"].some((k) => q.has(k))); } catch (err) { openDoor(false); }
+field("call-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const b = field("call-go"), out = field("call-msg"), tell = (t) => { out.textContent = t; out.hidden = false; };
+  const p = { action: "callback", website: field("call-website").value, name: field("call-name").value.trim(), phone: field("call-phone").value.trim(),
+    about: field("call-about").value, when: document.querySelector('input[name="call-when"]:checked').value, note: field("call-note").value.trim(), referral: referralCode || "" };
+  if (!p.name) return tell("What should I call you?");
+  if (p.phone.replace(/\D/g, "").length < 8) return tell("Please add a phone number I can call.");
+  if (tracker) { tracker.track("cta", { v: "callback" }); tracker.flush(); }
+  b.disabled = true; b.textContent = "Sending..."; out.hidden = true;
+  let ok = false;
+  try { const r = await postJson(INTAKE_URL, p, 25000); ok = !!(r && r.ok); } catch (err) { ok = false; }
+  b.disabled = false; b.textContent = "Call me back";
+  if (!ok) return tell("I could not send that. " + CALL_LINE);
+  const when = { any: "", morning: " in the morning", afternoon: " in the afternoon", evening: " in the evening" }[p.when];
+  field("call-lead").textContent = "Got it, " + p.name.split(" ")[0] + ". I'll ring you on " + p.phone + when + (when ? "." : " within 24 hours.");
+  field("call-form").hidden = true; field("doors").hidden = true; field("call-sent").hidden = false; field("call-sent").focus();
+});
+
 function showSent(p, hold) {
   const held = !!(hold && hold.outcome === "held");
   field("sent-title").textContent = held ? "Got it. Your date is held!" : "Got it!";
