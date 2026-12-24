@@ -29,3 +29,6 @@ Suburb names and postcodes in `portal/nsw-suburbs.json` come from [GeoNames](htt
 `play.js` is the cursor play for every customer page: Wander's duck feet from the van menu, tilting buttons and cards, the leaning cup,
 and questions that open on hover. The website (`wander-home`) carries an identical copy at `assets/vendor/play.js`. Change it here,
 then copy it across, so both sites feel the same. Mouse only; off for reduced motion.
+
+`join.js` is the email list form (footer, after a request, and on the website). It is shared the same way: change it here, then copy it to
+`wander-home/assets/vendor/join.js`. Sign-ups land on the "Mailing list" tab of the bookings sheet through the intake script.
