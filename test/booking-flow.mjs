@@ -26,7 +26,7 @@ const check = async (label, fn) => {
 };
 
 // What the page sent, and what the pretend store and intake say back.
-async function open(outcome, intakeOk = true) {
+async function open(outcome, intakeOk = true, query = "") {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } });
   const page = await ctx.newPage();
   page.setDefaultTimeout(6000);
@@ -41,7 +41,7 @@ async function open(outcome, intakeOk = true) {
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(reply) });
   });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-  await page.goto(base + "?people=45&hours=4");
+  await page.goto(base + "?people=45&hours=4" + query);
   return { page, ctx, sent };
 }
 async function fillAndSend(page) {
@@ -68,6 +68,21 @@ await check("the removed copy is gone and the numbers from the Wander site arriv
   if ((await page.inputValue("#people")) !== "45") throw new Error("people not carried in");
   if ((await page.inputValue('input[name="hours"]:checked')) !== "4") throw new Error("hours not carried in");
   await ctx.close();
+});
+
+await check("a dated link opens with that day picked and its start times; a past, impossible or mangled date is ignored", async () => {
+  const day = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  const { page, ctx } = await open("held", true, "&date=" + day);
+  if ((await page.inputValue("#date")) !== day) throw new Error("the date was not picked");
+  await page.locator("#start-chips .chip").first().waitFor();
+  if (/Pick a date first/.test(await page.innerText("#start-chips"))) throw new Error("start times still ask for a date");
+  await ctx.close();
+  for (const bad of ["2020-01-04", "2030-02-31", "%3Cscript%3E"]) {
+    const other = await open("held", true, "&date=" + bad);
+    if ((await other.page.inputValue("#date")) !== "") throw new Error("accepted " + bad);
+    if (!/Pick a date first/.test(await other.page.innerText("#start-chips"))) throw new Error("start times changed for " + bad);
+    await other.ctx.close();
+  }
 });
 
 await check("on a phone the price is on the first screen, before any scrolling", async () => {
