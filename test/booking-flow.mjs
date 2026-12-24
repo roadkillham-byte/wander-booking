@@ -166,7 +166,7 @@ await check("a request the store could not hold says it was sent, not held", asy
   await page.waitForSelector("#sent:not([hidden])");
   const text = await page.innerText("#sent");
   if (!text.includes("Request sent!") || text.includes("is held")) throw new Error("wrong headline: " + text.slice(0, 60));
-  if (!text.includes("We confirm the date when we ring")) throw new Error("no confirm-on-the-call line");
+  if (!text.includes("I confirm the date when I ring")) throw new Error("no confirm-on-the-call line");
   await ctx.close();
 });
 
