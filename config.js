@@ -11,7 +11,7 @@ window.WANDER_STORE_URL = "https://script.google.com/macros/s/AKfycbxCGCNlXLi89g
 // (the 10% code ended 15 Dec 2026). It is NOT a Google review.
 window.WANDER_FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdvz47z1KnQwkx7DQgQzeyt6FMi6gPNQFWoDRoAicwwmeStew/viewform";
 // The Google review link, shown the same way to every client whatever their rating (never only to happy ones). Empty means no review ask is shown.
-window.WANDER_REVIEW_URL = "";
+window.WANDER_REVIEW_URL = "https://g.page/r/Ca1rWy93-RU7EAE/review";
 // Passive page tracking (see privacy.html and the data layer plan). The events go to the same Google script as the
 // intake, whose SITE_KEY script property is the word below (not a secret). Without that match the endpoint accepts nothing.
 window.WANDER_EVENTS_URL = window.WANDER_INTAKE_URL;
