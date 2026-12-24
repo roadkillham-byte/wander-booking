@@ -52,7 +52,7 @@ async function fillAndSend(page, { payer = 0, address = "1 Test Street" } = {}) 
   await page.fill("#email", "test.person@example.com");
   await page.fill("#date", date);
   await page.locator("#start-chips .chip").first().click();
-  await page.selectOption("#suburb", { index: 1 });
+  await page.fill("#suburb-search", "Hawks N"); await page.click("#suburb-search + ul li");
   await page.locator('.payers label').nth(payer).click();
   if (address) { if (!(await page.isVisible("#address"))) await page.click("#about > summary"); await page.fill("#address", address); }
   await page.click("#go");
@@ -86,7 +86,32 @@ await check("a dated link opens with that day picked and its start times; a past
   }
 });
 
-await check("no price anywhere before we have talked, and the pouring line sits with the hours on the first phone screen", async () => {
+await check("a visitor can just ask for a call: two boxes, no plan, no price", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), page = await ctx.newPage(), got = [];
+  page.setDefaultTimeout(6000);
+  let ok = false;
+  await page.route("https://script.google.com/**", (r) => { const b = JSON.parse(r.request().postData() || "{}"); if (b.action) got.push(b); return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: b.action === "callback" ? ok : true }) }); });
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.goto(base);
+  if (!(await page.isVisible("#call-form")) || (await page.isVisible("#form"))) throw new Error("the call is not the first thing offered");
+  await page.click("#call-go");
+  if (!/call you/.test(await page.innerText("#call-msg"))) throw new Error("a blank name is not asked for");
+  await page.fill("#call-name", "Jo Test"); await page.fill("#call-phone", "0400 000 111");
+  await page.selectOption("#call-about", "guests"); await page.click('.when label:has-text("Afternoon")');
+  await page.click("#call-go"); await page.waitForSelector('#call-msg:has-text("could not send")');
+  if (await page.isVisible("#call-sent")) throw new Error("it says sent after a failure");
+  ok = true; await page.click("#call-go"); await page.waitForSelector("#call-sent:not([hidden])");
+  const b = got[got.length - 1];
+  if (b.action !== "callback" || b.about !== "guests" || b.when !== "afternoon") throw new Error("wrong request: " + JSON.stringify(b));
+  if (!/Jo\. I'll ring you on 0400 000 111 in the afternoon/.test(await page.innerText("#call-sent"))) throw new Error("no clear confirmation");
+  await page.reload(); await page.click("#door-plan");
+  if (!(await page.isVisible("#form")) || (await page.isVisible("#call-form"))) throw new Error("the plan does not open");
+  const q = page.locator(".why details").first(); await q.hover(); await page.waitForTimeout(400);
+  if (!(await q.evaluate((d) => d.open))) throw new Error("a question does not open on hover");
+  await ctx.close();
+});
+
+await check("no price anywhere before we have talked, and the pouring line sits right under the hours", async () => {
   const { page, ctx } = await open("held");
   await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
   const text = await page.evaluate(() => document.body.innerText);
@@ -99,7 +124,9 @@ await check("no price anywhere before we have talked, and the pouring line sits 
   });
   if (!aligned || /Already booked|Find us on/.test(await page.innerText("footer"))) throw new Error("mobile footer or label regression");
   const box = await page.locator("#pour-note").boundingBox();
-  if (!box || box.y + box.height > 800) throw new Error("the pouring line is below the fold");
+  const first = await page.locator("#people").boundingBox(), hours = await page.locator(".hours").first().boundingBox();
+  if (!first || first.y + first.height > 800) throw new Error("the first question is below the fold");
+  if (!box || box.y < hours.y || box.y > hours.y + hours.height + 40) throw new Error("the pouring line is not beside the hours");
   await ctx.close();
 });
 
@@ -125,8 +152,16 @@ await check("each way of paying reaches both back ends, and a suburb alone is en
 
 await check("no payer chosen, or a town outside the list left blank, is asked for plainly", async () => {
   const one = await open("held");
-  await one.page.selectOption("#suburb", "other");
-  if (!(await one.page.isVisible("#address"))) throw new Error("the town box did not open");
+  // Any NSW place can be searched, by name or postcode, with the keyboard; it is sent as "other" with its name in the address.
+  const box = one.page.locator("#suburb-search");
+  await box.fill("bondi b");
+  await one.page.waitForSelector(".suburb-list li:has-text('Bondi Beach 2026')");
+  await box.press("ArrowDown"); await box.press("Enter");
+  if ((await box.inputValue()) !== "Bondi Beach 2026" || (await one.page.inputValue("#suburb")) !== "other") throw new Error("Bondi Beach was not picked");
+  await box.fill("2880");
+  await one.page.waitForSelector(".suburb-list li:has-text('Broken Hill 2880')");
+  await box.fill("Zzyzx"); await one.page.click(".suburb-list li:has-text('Not listed')");
+  if ((await one.page.inputValue("#suburb")) !== "other") throw new Error("a place we do not list cannot be sent");
   await one.ctx.close();
   const two = await open("held");
   await fillAndSend(two.page);

@@ -275,12 +275,6 @@
       return '<option value="' + t + '"' + (seed.startTime === t ? " selected" : "") + ">" + esc(timeLabel(t, Number(seed.hours) || 3, false)) + "</option>";
     }).join("");
     // The suburb says how far the van travels; the store works the distance out from it, the page never sends a number.
-    function suburbOptions(address) {
-      var chosen = WanderRules.suburbKeyFor(address || "");
-      return '<option value=""' + (chosen ? "" : " selected") + ">Pick your suburb</option>" +
-        WanderRules.SUBURBS.map(function (s) { return '<option value="' + s.key + '"' + (s.key === chosen ? " selected" : "") + ">" + esc(s.label) + "</option>"; }).join("") +
-        '<option value="other">Somewhere else</option>';
-    }
     var inner = '<section class="rise d1"><h2 class="rule">' + (mode === "change" ? "Change your morning" : "Pick your morning") + "</h2>" +
       '<form id="pick" class="stack">' +
       '<label>Date<input type="date" name="date" required value="' + esc(seed.date) + '"></label>' +
@@ -288,7 +282,7 @@
       '<label>Start<select name="startTime">' + timeOptions + "</select></label>" +
       '<label>People<input type="number" name="people" min="1" max="200" required value="' + esc(seed.people) + '"></label>' +
       '<fieldset><legend>Hours of pouring (we set up before and pack down after)</legend>' + lengths + "</fieldset>" +
-      '<label>Suburb<select name="suburb" required>' + suburbOptions(seed.address) + "</select></label>" +
+      '<label>Suburb<span class="suburb-wrap"><input type="text" name="suburbSearch" placeholder="Type your suburb" maxlength="60" required><input type="hidden" name="suburb"></span></label>' +
       '<label>Where<input type="text" name="address" maxlength="200" value="' + esc(seed.address) + '" placeholder="Street address"></label>' +
       '<p class="price-line" id="pick-price" aria-live="polite"></p>' +
       '<button type="submit" class="go">Book this morning</button>' +
@@ -732,15 +726,16 @@
         updatePickPrice();
         applyAvailability();
       });
+      var suburbBox = WanderSuburbs.attach(pick.suburbSearch, pick.suburb, null, WanderSuburbs.fromAddress(pick.address.value));
       pick.addEventListener("submit", function (ev) {
         ev.preventDefault();
         if (state.busy) return;
         state.busy = true;
         var f = pick;
         var people = Number(f.people.value), hours = Number(f.hours.value), start = f.startTime.value;
-        var b = bookingForRoute();
-        state.lastHold = { date: f.date.value, startTime: start, people: people, hours: hours, address: f.address.value, suburb: f.suburb.value };
-        var body = { k: state.k, requestId: uid(), date: f.date.value, startTime: start, people: people, hours: hours, address: f.address.value, suburb: f.suburb.value,
+        var b = bookingForRoute(), place = WanderSuburbs.placeFor(f.address.value, suburbBox.picked());
+        state.lastHold = { date: f.date.value, startTime: start, people: people, hours: hours, address: place, suburb: f.suburb.value };
+        var body = { k: state.k, requestId: uid(), date: f.date.value, startTime: start, people: people, hours: hours, address: place, suburb: f.suburb.value,
           shownTotal: (quoteFor(people, hours) || 0) + feeFor(start, hours), shownFee: feeFor(start, hours) };
         if (state.route.v === "change" && b) { body.kind = "change"; body.bookingId = b.id; }
         else { body.kind = "hold"; }

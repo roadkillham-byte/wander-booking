@@ -21,3 +21,5 @@ The customer portal now lives in `portal/` (it used to be the `wander-customer-p
 `https://roadkillham-byte.github.io/wander-booking/` is the booking page; a client who opens it with their private key
 (`#k=...`) is sent straight to `portal/`. The store's Apps Script source is `portal/store/`; its tests, mock and browser
 journey are in `portal/` (`cd portal && node --test`). The old portal address keeps working through a redirect page.
+
+Suburb names and postcodes in `portal/nsw-suburbs.json` come from [GeoNames](https://www.geonames.org), CC BY 4.0.
