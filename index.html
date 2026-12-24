@@ -559,6 +559,13 @@ function dayNote(date) {
 }
 field("date").addEventListener("change", () => { const n = dayNote(field("date").value), el = field("date-note"); el.textContent = n.text; el.className = n.weekday ? "fine low" : "fine"; });
 field("date").addEventListener("change", refreshStartTimes);
+// A dated link (?date=2027-01-09, from Coffee Van's "Copy booking link") opens with that day picked. A bad or past date is ignored.
+(() => { try {
+  const d = new URLSearchParams(location.search).get("date") || "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < todaySydney()) return;
+  field("date").value = d; // a date that does not exist (31 Feb) leaves the box empty
+  if (field("date").value) field("date").dispatchEvent(new Event("change"));
+} catch (err) {} })();
 ensureOpenDays(hours());
 document.querySelectorAll('input[name="hours"]').forEach((el) => el.addEventListener("change", () => { openHoursFor = 0; ensureOpenDays(hours()); refreshStartTimes(); }));
 
