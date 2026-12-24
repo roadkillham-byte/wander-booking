@@ -5,7 +5,7 @@ const html = fs.readFileSync(__dirname + "/index.html", "utf8"), tap = fs.readFi
 const T = require("./track.js");
 
 test("the Office Club is the old 4-Pack: same stored value, new visible name, real perks", () => {
-  assert.ok(/<input type="radio" name="package" value="Office Club 4-Pack"><span>Office Club: four mornings, price locked 12 months<\/span>/.test(html));
+  assert.ok(/<input type="radio" name="package" value="Office Club 4-Pack"><span>Office Club: four mornings<\/span>/.test(html));
   assert.ok(/<div class="pack" id="pack" hidden>/.test(html), "shown only once the Office Club is chosen");
   assert.ok(!/4-Pack<\/strong>|>4-Pack, price|See the 4-Pack/.test(html), "no visible 4-Pack name is left");
   const perks = (html.match(/<ul class="perks">[\s\S]*?<\/ul>/) || [""])[0];
@@ -13,9 +13,8 @@ test("the Office Club is the old 4-Pack: same stored value, new visible name, re
   assert.ok(/half a day's notice/.test(perks) && /up to 6 weeks/.test(perks));
 });
 
-test("the prepaid contract is retired from the form: hidden option and fold-out, back end untouched", () => {
-  assert.ok(/<label hidden><input type="radio" name="package" value="Prepaid contract">/.test(html));
-  assert.ok(/<details class="packwrap" id="contractwrap" hidden>/.test(html));
+test("the prepaid contract is gone from the form", () => {
+  assert.ok(!/Prepaid contract|contractwrap/.test(html));
 });
 
 test("photographer: only with a rate, carried as hours (0 for none), pre-ticked by ?photo=", () => {

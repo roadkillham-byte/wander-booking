@@ -130,15 +130,15 @@
     if (!q && !last && requestWaiting()) return renderRequestWaiting();
     if (!q && last) return usable(last) ? renderSameAgain(last) : renderPick(seedFrom(last), "new");
     if (!q) return renderPick({ date: "", startTime: "09:00", people: 20, hours: 3, address: "" }, "new");
-    var total = Number(q.total) + Number(q.fee || 0);
     var inner = '<section class="rise d1"><h2 class="rule">Your morning</h2>' +
       '<div class="ticket"><dl>' +
       "<dt>Date</dt><dd>" + esc(dayName(q.date)) + "</dd>" +
-      "<dt>Start</dt><dd>" + esc(clock(q.startTime)) + (q.fee ? " (+" + money(q.fee) + " out of hours)" : "") + "</dd>" +
+      "<dt>Start</dt><dd>" + esc(clock(q.startTime)) + "</dd>" +
       "<dt>People</dt><dd>" + esc(q.people) + "</dd>" +
       "<dt>Hours</dt><dd>" + esc(q.hours) + "</dd>" +
       "<dt>Where</dt><dd>" + esc(q.address || "to confirm on the call") + "</dd></dl>" +
-      '<div class="price"><strong>' + money(total) + "</strong><span>about " + money(total / q.people) + " a head, incl. GST</span></div></div>" +
+      "</div>" +
+      '<p class="note">We are working out your price, and we ring you today to go through it. Nothing to pay until you have said yes.</p>' +
       '<p class="note">Book it and we hold this date for you. We reply within 24 hours to confirm.</p>' +
       '<button type="button" class="go" id="book" data-date="' + esc(q.date) + '" data-start="' + esc(q.startTime) + '" data-people="' + esc(q.people) +
       '" data-hours="' + esc(q.hours) + '" data-address="' + esc(q.address || "") + '">Book this morning</button>' +
@@ -153,8 +153,7 @@
   }
   function renderRequestWaiting() {
     var inner = '<section class="rise d1"><h2 class="rule">We have your request</h2>' +
-      "<p>We ring you today to lock in your date. Nothing is charged before then.</p>" +
-      '<p class="note">Your price is in your inbox, from wandermcco@gmail.com. Not there in a few minutes? Check your spam or junk folder.</p>' +
+            '<p class="note">We are working out your price, and we ring you today to go through it. Nothing to pay until you have said yes.</p>' +
       '<p class="note"><a href="#k=' + encodeURIComponent(state.k) + '&v=pick">Pick a different date, time or number of people</a></p></section>';
     track("view", { v: "request-waiting" });
     return shell(inner, { step: 1, greet: "Hi " + firstName() + "." });
@@ -201,7 +200,10 @@
   }
 
   // The price, and when Coffee Van has taken credits, what was taken and what to pay. The page only shows these numbers.
+  // No figure until Sam has priced it and confirmed (24 Dec 2026). A confirmed morning at $0 is one where guests buy their own.
   function priceHtml(b) {
+    if (b.status === "held" && !knowsPrice()) return '<p class="note">We are working out your price and will ring you to go through it. Nothing to pay until you have said yes.</p>';
+    if (b.status === "confirmed" && !(Number(b.total) > 0) && !(Number(b.amountDue) > 0)) return '<p class="note">Nothing to pay ahead. Guests buy their own at the van.</p>';
     var gross = Number(b.total) + Number(b.outOfHoursFee || 0);
     var applied = b.creditsApplied || [];
     var extras = b.extras || [];
@@ -223,7 +225,7 @@
   // confirmed morning that the store gave a menu for. The page never works out a price; adding shows the store's new amount at once.
   function extrasHtml(b) {
     var menu = b.extrasMenu || [];
-    if (!menu.length || (b.status !== "held" && b.status !== "confirmed")) return "";
+    if (!menu.length || (b.status !== "confirmed" && !(b.status === "held" && knowsPrice()))) return "";
     var chosen = {};
     (b.extras || []).forEach(function (x) { chosen[x.key] = true; });
     var rows = menu.map(function (m) {
@@ -285,7 +287,7 @@
       '<div id="avail" aria-live="polite"></div>' +
       '<label>Start<select name="startTime">' + timeOptions + "</select></label>" +
       '<label>People<input type="number" name="people" min="1" max="200" required value="' + esc(seed.people) + '"></label>' +
-      '<fieldset><legend>Hours</legend>' + lengths + "</fieldset>" +
+      '<fieldset><legend>Hours of pouring (we set up before and pack down after)</legend>' + lengths + "</fieldset>" +
       '<label>Suburb<select name="suburb" required>' + suburbOptions(seed.address) + "</select></label>" +
       '<label>Where<input type="text" name="address" maxlength="200" value="' + esc(seed.address) + '" placeholder="Street address"></label>' +
       '<p class="price-line" id="pick-price" aria-live="polite"></p>' +
@@ -300,7 +302,7 @@
   function timeLabel(t, hours, taken) {
     var fee = feeFor(t, hours);
     var outside = !WanderRules.withinTradingHours(t, hours);
-    return clock(t) + (fee ? " (+" + money(fee) + ")" : "") + (taken ? " - taken" : outside ? " - we confirm by text" : "");
+    return clock(t) + (fee && knowsPrice() ? " (+" + money(fee) + ")" : "") + (taken ? " - taken" : outside ? " - we confirm by text" : "");
   }
   function minutesOf(hhmm) { var m = /^(\d{2}):(\d{2})$/.exec(hhmm || ""); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
   // "between 1:00 pm and 6:00 pm", one phrase for each run of free half hours.
@@ -360,10 +362,15 @@
     });
   }
 
+  // A first enquiry sees no price; a client who has had, or confirmed, a morning with us sees what the next one costs.
+  function knowsPrice() {
+    return !!lastCompleted() || ((state.session && state.session.bookings) || []).some(function (b) { return b.status === "confirmed" && Number(b.total) > 0; });
+  }
   function updatePickPrice() {
     var form = document.getElementById("pick");
     var out = document.getElementById("pick-price");
     if (!form || !out) return;
+    if (!knowsPrice()) { out.textContent = "Send it through and we ring you with the price."; return; }
     var people = Number(form.people.value), hours = Number(form.hours.value), start = form.startTime.value;
     var total = quoteFor(people, hours);
     if (total == null || !people) { out.textContent = "We quote this one on the call."; return; }
@@ -612,7 +619,7 @@
       ["Function Day", "A flat rate for a launch, open day or school event.", money(p3) + " for 20 people, 3 hours, incl. GST."],
     ];
     var rows = items.map(function (it) {
-      return '<li><h3>' + esc(it[0]) + '</h3><p>' + esc(it[1]) + '</p><p class="word">' + esc(it[2]) + '</p>' +
+      return '<li><h3>' + esc(it[0]) + '</h3><p>' + esc(it[1]) + '</p><p class="word">' + esc(knowsPrice() ? it[2] : "We ring you with the price.") + '</p>' +
         '<a class="link" href="#k=' + encodeURIComponent(state.k) + "&v=call&when=" + encodeURIComponent(it[0]) + '">Request this</a></li>';
     }).join("");
     track("view", { v: "compare" });
@@ -838,7 +845,7 @@
 
   // After a held date the 4-Pack is offered once. A request that is not held goes straight to what happens next.
   function renderUpgradeOrConfirm(response) {
-    if (!response || response.outcome !== "held") return renderConfirmed(response);
+    if (!response || response.outcome !== "held" || !knowsPrice()) return renderConfirmed(response);
     return renderUpgrade();
   }
 

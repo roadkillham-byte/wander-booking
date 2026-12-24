@@ -44,7 +44,7 @@ async function open(outcome, intakeOk = true, query = "") {
   await page.goto(base + "?people=45&hours=4" + query);
   return { page, ctx, sent };
 }
-async function fillAndSend(page) {
+async function fillAndSend(page, { payer = 0, address = "1 Test Street" } = {}) {
   const sat = new Date(Date.now() + 14 * 86400000); sat.setDate(sat.getDate() + ((6 - sat.getDay() + 7) % 7));
   const date = sat.toISOString().slice(0, 10);
   await page.fill("#name", "Test Person");
@@ -53,7 +53,8 @@ async function fillAndSend(page) {
   await page.fill("#date", date);
   await page.locator("#start-chips .chip").first().click();
   await page.selectOption("#suburb", { index: 1 });
-  await page.fill("#address", "1 Test Street");
+  await page.locator('.payers label').nth(payer).click();
+  if (address) { if (!(await page.isVisible("#address"))) await page.click("#about > summary"); await page.fill("#address", address); }
   await page.click("#go");
   return date;
 }
@@ -85,40 +86,56 @@ await check("a dated link opens with that day picked and its start times; a past
   }
 });
 
-await check("on a phone the price is on the first screen, before any scrolling", async () => {
+await check("no price anywhere before we have talked, and the pouring line sits with the hours on the first phone screen", async () => {
   const { page, ctx } = await open("held");
-  await page.setViewportSize({ width: 390, height: 800 });
+  await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+  const text = await page.evaluate(() => document.body.innerText);
+  if (/\$\s?\d/.test(text)) throw new Error("a price shows: " + text.match(/.{0,40}\$\s?\d.{0,20}/)[0]);
+  await page.reload();
   const aligned = await page.evaluate(() => {
     const contacts = [...document.querySelectorAll("footer .contact span")];
     return contacts.length === 5 && new Set(contacts.map(el => el.getBoundingClientRect().left)).size === 1
       && getComputedStyle(document.querySelector('label[for="people"]')).textTransform === "none";
   });
   if (!aligned || /Already booked|Find us on/.test(await page.innerText("footer"))) throw new Error("mobile footer or label regression");
-  if ((await page.innerText("#sub")) !== "Includes GST") throw new Error("price repeats form choices");
-  const box = await page.locator("#amt").boundingBox();
-  if (!box) throw new Error("no price box");
-  if (box.y + box.height > 800) throw new Error("the price ends at " + Math.round(box.y + box.height) + "px, below the 800px fold");
+  const box = await page.locator("#pour-note").boundingBox();
+  if (!box || box.y + box.height > 800) throw new Error("the pouring line is below the fold");
   await ctx.close();
 });
 
-await check("Why Wander? talks to the visitor with their own numbers, and its price never undercuts the tag", async () => {
+await check("the order is people, hours, who's buying, date, time, details; everything optional is folded after them", async () => {
   const { page, ctx } = await open("held");
-  await page.fill("#people", "20"); await page.check('input[name="hours"][value="3"]', { force: true });
-  const text = async () => (await page.innerText("#anchor")).replace(/\s+/g, " ");
-  if (!(await text()).includes("A coffee cart can run you $550. Wander? Only $310.")) throw new Error(await text());
-  if (!(await text()).includes("all 20 of you")) throw new Error(await text());
-  await page.fill("#people", "500");
-  if (/coffee cart/.test(await text()) || !(await page.isVisible("#why"))) throw new Error("no cart package covers 500, but the card stays: " + (await text()));
-  await page.fill("#people", "");
-  if (!/how many people/.test(await text())) throw new Error("no number: " + (await text()));
-  await ctx.close();
-});
-
-await check("the date and start time come straight after the price, before the package choice and the contact details", async () => {
-  const { page, ctx } = await open("held");
-  const order = await page.evaluate(() => ["amt", "date", "start-chips", "pkg-wrap", "name"].map((id) => document.getElementById(id).getBoundingClientRect().top));
+  const order = await page.evaluate(() => ["people", "pour-note", "tab-label", "date", "start-chips", "name", "pkg-wrap", "about"].map((id) => document.getElementById(id).getBoundingClientRect().top));
   for (let i = 1; i < order.length; i++) if (!(order[i] > order[i - 1])) throw new Error("out of order: " + order.map(Math.round).join(", "));
   await ctx.close();
+});
+
+await check("each way of paying reaches both back ends, and a suburb alone is enough for the place", async () => {
+  for (const [i, key, words] of [[0, "host", "shouting everyone"], [1, "one-each", "chipping in"], [2, "guests", "Everyone buys their own"]]) {
+    const { page, ctx, sent } = await open("held");
+    await fillAndSend(page, { payer: i, address: "" });
+    await page.waitForSelector("#sent:not([hidden])");
+    if (sent.intake[0].tab !== key || sent.newhold[0].tab !== key) throw new Error("sent " + sent.intake[0].tab + " for " + key);
+    if (!sent.intake[0].address) throw new Error("no place sent");
+    const text = await page.innerText("#sent");
+    if (!text.includes(words) || /\$\s?\d/.test(text)) throw new Error("confirmation: " + text.slice(0, 300));
+    await ctx.close();
+  }
+});
+
+await check("no payer chosen, or a town outside the list left blank, is asked for plainly", async () => {
+  const one = await open("held");
+  await one.page.selectOption("#suburb", "other");
+  if (!(await one.page.isVisible("#address"))) throw new Error("the town box did not open");
+  await one.ctx.close();
+  const two = await open("held");
+  await fillAndSend(two.page);
+  await two.page.waitForSelector("#sent:not([hidden])");
+  await two.page.click("#sent-again");
+  await two.page.evaluate(() => { document.querySelectorAll('input[name="tab"]').forEach((el) => { el.checked = false; }); });
+  await two.page.click("#go");
+  if (!/who's buying/.test(await two.page.innerText("#msg"))) throw new Error("no plain ask: " + (await two.page.innerText("#msg")));
+  await two.ctx.close();
 });
 
 await check("a held request replaces the form with a plain confirmation and a working link to the client's own page", async () => {
@@ -127,7 +144,7 @@ await check("a held request replaces the form with a plain confirmation and a wo
   await page.waitForSelector("#sent:not([hidden])");
   if (await page.isVisible("#form")) throw new Error("the form is still showing");
   const text = await page.innerText("#sent");
-  for (const need of ["Your date is held!", "is yours: coffee for 45 people", "nobody else can book that time", "Check your inbox", "wandermcco@gmail.com", "spam or junk", "0400 000 111", "1 Test Street", "45", "4"]) if (!text.includes(need)) throw new Error("missing: " + need);
+  for (const need of ["Your date is held!", "is yours: coffee for 45 people", "nobody else can book that time", "We work out your price", "wandermcco@gmail.com", "spam or junk", "0400 000 111", "1 Test Street", "45", "4"]) if (!text.includes(need)) throw new Error("missing: " + need);
   const href = await page.getAttribute("#sent-page", "href");
   if (href !== "portal/#k=KEY0123456789abcdef") throw new Error("link is " + href);
   if (sent.newhold.length !== 1 || sent.intake.length !== 1) throw new Error("expected one hold and one intake, got " + sent.newhold.length + "/" + sent.intake.length);
@@ -139,24 +156,14 @@ await check("a held request replaces the form with a plain confirmation and a wo
   await ctx.close();
 });
 
-await check("ticking the photographer updates the price tag (and unticking puts it back), and the confirmation shows it", async () => {
-  const { page, ctx } = await open("held");
-  const money = (n) => "$" + n.toLocaleString("en-AU");
-  const base = await page.evaluate(() => window.WanderQuote.quote(45, 4));
-  const tag = async () => (await page.innerText("#amt")).replace(/\s+/g, "");
-  if ((await tag()) !== money(base)) throw new Error("starting tag " + (await tag()) + " is not " + money(base));
-  if (await page.isVisible("#photographer")) throw new Error("the photographer belongs inside Extras");
+await check("ticking the photographer sends the hours", async () => {
+  const { page, ctx, sent } = await open("held");
+  if (await page.isVisible("#photographer")) throw new Error("the photographer belongs inside the optional extras");
   await page.click("#extras > summary");
-  await page.check("#photographer");
-  if ((await tag()) !== money(base + 320)) throw new Error("tag with photographer is " + (await tag()) + ", expected " + money(base + 320));
-  if (!/with a 4-hour photographer/.test(await page.innerText("#sub"))) throw new Error("the line under the price does not say so: " + (await page.innerText("#sub")));
-  await page.uncheck("#photographer");
-  if ((await tag()) !== money(base)) throw new Error("untick did not restore the price");
   await page.check("#photographer");
   await fillAndSend(page);
   await page.waitForSelector("#sent:not([hidden])");
-  const t = await page.innerText("#sent");
-  if (!/photographer/i.test(t) || !t.includes("4 hours, $320") || !t.includes(money(base + 320))) throw new Error("confirmation misses the photographer or the whole price: " + t.replace(/\s+/g, " ").slice(0, 400));
+  if (sent.intake[0].photographer !== 4) throw new Error("sent " + sent.intake[0].photographer + " hours");
   await ctx.close();
 });
 
@@ -165,8 +172,8 @@ await check("a request the store could not hold says it was sent, not held", asy
   await fillAndSend(page);
   await page.waitForSelector("#sent:not([hidden])");
   const text = await page.innerText("#sent");
-  if (!text.includes("Request sent!") || text.includes("is held")) throw new Error("wrong headline: " + text.slice(0, 60));
-  if (!text.includes("We confirm the date when we ring")) throw new Error("no confirm-on-the-call line");
+  if (!text.includes("Got it!") || text.includes("is held")) throw new Error("wrong headline: " + text.slice(0, 60));
+  if (!text.includes("We sort out the date when we ring")) throw new Error("no confirm-on-the-call line");
   await ctx.close();
 });
 
@@ -178,7 +185,7 @@ await check("from the confirmation, the form comes back with the details still i
   if (!(await page.isVisible("#form"))) throw new Error("form not back");
   if ((await page.inputValue("#name")) !== "Test Person") throw new Error("details lost");
   if (await page.isDisabled("#go")) throw new Error("button still disabled");
-  if (!/Hold my date/.test(await page.innerText("#go"))) throw new Error("button label not restored: " + (await page.innerText("#go")));
+  if (!/Send it through/.test(await page.innerText("#go"))) throw new Error("button label not restored: " + (await page.innerText("#go")));
   await ctx.close();
 });
 

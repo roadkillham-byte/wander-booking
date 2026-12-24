@@ -61,17 +61,15 @@ test("contract bonus hours hold 43% on both bases for any group size and length"
   }
 });
 
-test("the booking page offers paying ahead as an enquiry: three terms, bank transfer on 6 and 12, nothing charged online", () => {
+test("the booking page shows no price before we have talked (Sam, 24 Dec 2026)", () => {
   const fs = require("node:fs");
   const html = fs.readFileSync(__dirname + "/index.html", "utf8");
-  assert.match(html, /value="Prepaid contract"/);
-  assert.match(html, /paid by bank transfer/i);
+  const body = html.slice(html.indexOf("<body"), html.indexOf("<script src="));
+  assert.doesNotMatch(body, /\$\s?\d/);
+  assert.doesNotMatch(html, /See your price|Prepaid contract|id="amt"/);
   assert.doesNotMatch(html, /Sam will ring/i); // client copy says "we"
-  assert.match(html, /Nothing is charged online/);
-  assert.match(html, /pause for up to 6 weeks/);
-  assert.match(html, /"Prepaid contract " \+ field\("contract-term"\)\.value \+ " months"/);
-  // the contract wording follows the same rule as the 4-Pack: no "bonus" word, no thrown-in extras
-  assert.doesNotMatch(html, /bonus/i);
+  assert.match(body, /That's pouring time only\. We set up before it and pack down after it\./);
+  for (const v of ["host", "one-each", "guests"]) assert.ok(body.includes('name="tab" value="' + v + '"'), v);
 });
 
 test("travel is free within 50 km, then $0.50 a km of round trip (same as the Coffee Van app)", () => {

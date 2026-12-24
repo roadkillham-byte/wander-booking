@@ -9,7 +9,7 @@ if (/[#&][kp]=[A-Za-z0-9_-]{8,}/.test(location.hash)) location.replace("portal/"
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Book Wander Coffee Van</title>
-<meta name="description" content="Coffee van for your event. See your price now, then send your booking request. We call to lock it in.">
+<meta name="description" content="Coffee van for your event. Tell us roughly when, where and how many people. We work out the price and get back to you.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -58,11 +58,14 @@ textarea{min-height:76px;resize:vertical}
 .pkg span{display:block;text-align:center;border:2px solid var(--line);border-radius:10px;padding:10px 6px;background:#fff;font-family:var(--hand);font-size:24px;line-height:1.1;cursor:pointer}
 .pkg input:checked+span{background:var(--forest);border-color:var(--forest);color:var(--cream)}
 .pkg input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
-.tag{position:relative;margin:20px 0 4px;background:var(--orange);color:#231a14;border:2px solid var(--ink);border-radius:12px;padding:16px 18px 14px 34px;transform:rotate(-1.2deg);box-shadow:4px 4px 0 var(--ink)}
-.tag::before{content:"";position:absolute;left:12px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--cream);border:2px solid var(--ink)}
-.tag .amt{font-family:var(--hand);font-size:92px;line-height:.9}
-.tag .amt .cur{font-family:var(--sans);font-weight:700}
-.tag .sub{font-size:17px}
+.payers{display:grid;gap:8px}
+.payers label{margin:0;font-size:inherit}
+.payers input{position:absolute;opacity:0;width:1px;height:1px}
+.payers span{display:block;border:2px solid var(--line);border-radius:10px;padding:10px 14px 12px;background:#fff;color:var(--ink);cursor:pointer}
+.payers b{display:block;font-family:var(--hand);font-weight:400;font-size:26px;line-height:1.15;color:var(--forest)}
+.payers input:checked+span{background:var(--forest);border-color:var(--forest);color:var(--cream)}
+.payers input:checked+span b{color:#ffd9ad}
+.payers input:focus-visible+span{outline:3px solid var(--orange);outline-offset:2px}
 .fine{font-size:16px;color:var(--line);margin:10px 0 0}
 ul{list-style:none;margin:0;padding:0}
 li{padding:9px 0 9px 30px;border-bottom:1.5px dashed rgba(116,93,78,.45);position:relative}
@@ -108,11 +111,6 @@ footer .social{margin:14px 0 0}
 .pack{margin-top:16px;border:2px dashed var(--forest);border-radius:12px;padding:14px;background:#fff9ef}
 .packhead{font-family:var(--hand);font-size:26px;line-height:1.1;margin-bottom:8px}
 .badge{font-family:var(--body);font-size:13px;background:var(--orange);color:#fff;padding:2px 8px;border-radius:999px;vertical-align:middle}
-.cmp{width:100%;border-collapse:collapse;font-size:15px}
-.cmp th,.cmp td{padding:6px 8px;border-bottom:1px solid #e3d8c8;text-align:left;vertical-align:top}
-.cmp thead th{font-size:13px;color:var(--sage-deep)}
-.cmp tbody th{font-weight:400;color:var(--ink)}
-.cmp td:last-child{background:#eef3e6}
 .packline{margin:10px 0 4px;font-weight:700;color:var(--forest)}
 .guar{margin:14px 0 8px;font-size:17px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -129,9 +127,7 @@ section.good details p{margin:8px 0 0}
 .chip[aria-checked="true"]{background:var(--forest);border-color:var(--forest);color:var(--cream)}
 #start-note{font-size:19px;font-weight:700;color:var(--forest);margin:4px 0 0}
 #start-note.low,#date-note.low{color:var(--orange)}
-@media(max-width:560px){header{padding:12px 0 50px}.mark img{width:150px}h1{font-size:40px;margin:12px 0 6px}.lede{font-size:18px}main{margin-top:-30px}.tag .amt{font-size:72px}.tag{margin:14px 0 4px;padding:12px 16px 10px 32px}#people{font-size:36px}}
-.perhead{margin:6px 0 0;font-size:18px;font-weight:700;color:var(--forest)}
-.anchor{margin:0 0 4px}
+@media(max-width:560px){header{padding:12px 0 50px}.mark img{width:150px}h1{font-size:40px;margin:12px 0 6px}.lede{font-size:18px}main{margin-top:-30px}#people{font-size:36px}}
 .why dl{margin:0}.why dt{font-weight:700;color:var(--forest)}.why dd{margin:2px 0 0;font-size:17px}.why dd+dt{margin-top:12px;padding-top:12px;border-top:1.5px dashed rgba(116,93,78,.45)}
 .case{margin:0 0 14px;padding:12px 14px;border:2px solid var(--forest);border-radius:12px;background:#fff9ef}
 .case h3{margin:0 0 6px;font-family:var(--hand);font-weight:400;font-size:26px;color:var(--forest)}
@@ -142,12 +138,7 @@ section.good details p{margin:8px 0 0}
 .inc{margin:14px 0 0;font-size:18px;font-weight:700;color:var(--forest)}
 .promise-line{margin:14px 0 4px;font-size:18px}
 .after{margin:12px 0 0;font-size:17px;color:var(--line)}
-details.packwrap{margin-top:16px}
 details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight:700}
-.adds{font-size:14px;margin-top:4px}
-details.packwrap>summary{cursor:pointer;font-family:var(--hand);font-size:26px;line-height:1.1;color:var(--forest);padding:8px 0}
-details.packwrap[open]>summary{margin-bottom:6px}
-details.packwrap .pack{margin-top:6px}
 </style>
 </head>
 <body>
@@ -155,7 +146,7 @@ details.packwrap .pack{margin-top:6px}
   <div class="wrap">
     <div class="mark rise"><img src="assets/wander-logo.png" alt="Wander" width="700" height="237"></div>
     <h1 class="rise d1">A morning your people <em>talk about.</em></h1>
-    <p class="lede rise d2">Pick people and hours. See your price. We handle the rest.</p>
+    <p class="lede rise d2">Tell us roughly what you're planning. We'll work out the rest with you.</p>
   </div>
 </header>
 
@@ -168,9 +159,9 @@ details.packwrap .pack{margin-top:6px}
       <dl class="sent-ticket" id="sent-ticket"></dl>
       <h3>What happens next</h3>
       <ol class="steps">
-        <li><span><strong>Check your inbox.</strong> Your price is on its way from <b>wandermcco@gmail.com</b>. Not there in a few minutes? Look in your spam or junk folder.</span></li>
-        <li><span><strong>We ring you today</strong> on <b id="sent-phone"></b> to lock it in. Nothing is charged before then.</span></li>
-        <li><span><strong>Your own page</strong> lets you see or change your morning any time.</span></li>
+        <li><span><strong>We work out your price</strong> from what you told us.</span></li>
+        <li><span><strong>We ring you today</strong> on <b id="sent-phone"></b> to go through it. Nothing to pay until you've said yes.</span></li>
+        <li><span><strong>Your own page</strong> lets you see or change your plans any time. The link is in your inbox too, from <b>wandermcco@gmail.com</b> (check spam or junk).</span></li>
       </ol>
       <a class="go" id="sent-page" href="portal/">Open your page</a>
       <p class="fine"><button type="button" class="linkish" id="sent-again">Change something or send another request</button></p>
@@ -180,7 +171,7 @@ details.packwrap .pack{margin-top:6px}
         <div><label for="people">How many people?</label><input id="people" name="people" type="number" inputmode="numeric" min="1" max="500" value="20" required></div>
         <div><label for="suburb">Where is it?</label><select id="suburb" name="suburb" required></select></div>
       </div>
-      <label id="hours-label">For how long? (hours)</label>
+      <label id="hours-label">How long should we pour for? (hours)</label>
       <div class="hours" role="radiogroup" aria-labelledby="hours-label">
         <label><input type="radio" name="hours" value="2"><span>2</span></label>
         <label><input type="radio" name="hours" value="3" checked><span>3<small>our pick</small></span></label>
@@ -188,60 +179,56 @@ details.packwrap .pack{margin-top:6px}
         <label><input type="radio" name="hours" value="5"><span>5</span></label>
         <label><input type="radio" name="hours" value="6"><span>6</span></label>
       </div>
-      <div class="tag" aria-live="polite">
-        <div class="amt" id="amt">$310</div>
-        <div class="sub" id="sub">Includes GST</div>
-        <div class="sub adds" id="adds" hidden></div>
+      <p class="fine" id="pour-note">That's pouring time only. We set up before it and pack down after it.</p>
+      <label id="tab-label">Who's buying the coffee?</label>
+      <div class="payers" role="radiogroup" aria-labelledby="tab-label">
+        <label><input type="radio" name="tab" value="host"><span><b>We'll shout everyone</b>You prepay per head. Everyone drinks as much as they like.</span></label>
+        <label><input type="radio" name="tab" value="one-each"><span><b>We'll chip in</b>You cover part, like the first drink each. Guests pay the rest.</span></label>
+        <label><input type="radio" name="tab" value="guests"><span><b>Everyone buys their own</b>No per-head cost to you. Guests pay at the van.</span></label>
       </div>
-      <label for="occasion">What's the occasion?</label>
-      <select id="occasion" name="occasion"><option value="">Choose one (optional)</option><option value="office">Office morning or meeting</option><option value="conference">Conference or training day</option><option value="celebration">Party, wedding or celebration</option><option value="community">School, club or community event</option><option value="other">Something else</option></select>
-      <label for="date">Date of your event</label><input id="date" name="date" type="date" required>
-      <p class="fine" id="date-note">A weekday? Pick it and we'll ring to see what we can do.</p>
-      <label id="start-label">Start time</label>
+      <label for="date">Roughly when?</label><input id="date" name="date" type="date" required>
+      <p class="fine" id="date-note">Not set yet? Pick your best guess. You can change it.</p>
+      <label id="start-label">Around what time?</label>
       <p id="start-note" hidden></p>
       <div class="chips" id="start-chips" role="radiogroup" aria-labelledby="start-label"><span class="fine">Pick a date first</span></div>
       <select id="start" name="start" hidden><option value="">Pick a date first</option></select>
-      <h2 class="band">Make it yours</h2>
+      <h2 class="band">Your details</h2>
+      <div class="row">
+        <div><label for="name">Name</label><input id="name" name="name" autocomplete="name" maxlength="80" required></div>
+        <div><label for="phone">Best number</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required></div>
+      </div>
+      <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" required>
       <div id="pkg-wrap">
-      <label id="pkg-label">One morning or four?</label>
+      <label id="pkg-label">Just once, or regular?</label>
       <div class="pkg" role="radiogroup" aria-labelledby="pkg-label">
-        <label><input type="radio" name="package" value="Single morning" checked><span>Single morning</span></label>
-        <label><input type="radio" name="package" value="Office Club 4-Pack"><span>Office Club: four mornings, price locked 12 months</span></label>
-        <label hidden><input type="radio" name="package" value="Prepaid contract"><span>Pay ahead, 3 to 12 months</span></label>
+        <label><input type="radio" name="package" value="Single morning" checked><span>Just the one</span></label>
+        <label><input type="radio" name="package" value="Office Club 4-Pack"><span>Office Club: four mornings</span></label>
       </div>
       <div class="pack" id="pack" hidden>
         <p class="packline" id="packline">The same price as four single mornings, used any time in 12 months.</p>
         <ul class="perks"><li><strong>Price locked, 12 months.</strong> Use your four mornings any time in 12 months, with 24 hours' notice.</li><li><strong>A standing morning.</strong> We hold the same weekday and time for you each month. Tell us a week ahead to keep it.</li><li><strong>Last-minute?</strong> Book a morning with half a day's notice (two a week, when we have room).</li><li><strong>Need a break?</strong> Pause for up to 6 weeks and your 12 months moves with it.</li></ul>
         <p class="fine">Paid up front. Cancel a morning with 24 hours' notice and it moves to another date. If we can't make one, you choose a refund or a new date.</p>
       </div>
-      <div id="contract-term-wrap" hidden>
-        <label for="contract-term">How long?</label>
-        <select id="contract-term" aria-label="Contract length">
-          <option value="3">3 months</option>
-          <option value="6">6 months</option>
-          <option value="12">12 months</option>
-        </select>
       </div>
-      </div>
-      <details class="extras" id="extras"><summary>Extras: photographer, pastries and your logo</summary>
-        <div id="photo-wrap" hidden><label class="check"><input type="checkbox" id="photographer"> <span>Add a photographer for the whole morning <b id="photo-price"></b></span></label></div>
-        <label for="pastries">Pastries, $4.50 each</label>
+      <details class="extras" id="extras"><summary>Add pastries, a photographer or your logo (optional)</summary>
+        <div id="photo-wrap" hidden><label class="check"><input type="checkbox" id="photographer"> <span>Add a photographer for the whole morning</span></label></div>
+        <label for="pastries">Pastries: how many?</label>
         <div class="row">
           <div><input id="pastries" name="pastries" type="number" inputmode="numeric" min="0" max="500" value="0"></div>
           <div><button type="button" class="linkish" id="pastries-each">One for everyone</button></div>
         </div>
         <p class="fine">Raspberry Danish and cinnamon scrolls. We bring exactly the number you choose.</p>
-        <div id="logo-wrap" hidden><label class="check"><input type="checkbox" id="logo"> <span>Your logo on every cup <b id="logo-price"></b></span></label><p class="fine">Send us your logo after booking and we print it on the cup labels.</p></div>
+        <div id="logo-wrap" hidden><label class="check"><input type="checkbox" id="logo"> <span>Your logo on every cup</span></label><p class="fine">Send us your logo after booking and we print it on the cup labels.</p></div>
       </details>
-      <details class="extras" id="about"><summary>About your event (optional)</summary>
+      <details class="extras" id="about"><summary>Tell us more (optional)</summary>
+        <label for="occasion">What's the occasion?</label>
+      <select id="occasion" name="occasion"><option value="">Choose one (optional)</option><option value="office">Office morning or meeting</option><option value="conference">Conference or training day</option><option value="celebration">Party, wedding or celebration</option><option value="community">School, club or community event</option><option value="other">Something else</option></select>
+        <label for="address" id="address-label">Street address, if you know it</label><input id="address" name="address" autocomplete="street-address" maxlength="200">
         <label for="rush">When will people want coffee?</label>
         <select id="rush" name="rush"><option value="">Not sure</option><option value="spread">Spread across the morning</option><option value="break">All at once, at a break</option></select>
         <label for="plant">About how many take plant milk?</label>
         <input id="plant" name="plant" type="number" inputmode="numeric" min="0" max="500" value="0">
         <p class="fine">Oat, almond and soy at no extra cost. We bring just enough.</p>
-        <label for="tab">Who pays for the drinks?</label>
-        <select id="tab" name="tab"><option value="host">We cover everyone (the price above)</option><option value="one-each">A drink each, then guests pay their own</option><option value="guests">Guests pay their own</option></select>
-        <p class="fine" id="tab-note" hidden>We work out that price with you on the call.</p>
         <label for="utilities">Power and water on site?</label>
         <select id="utilities" name="utilities"><option value="">Not sure</option><option value="both">Both</option><option value="power">Power only</option><option value="water">Water only</option><option value="neither">Neither (no problem, we bring our own)</option></select>
         <label for="cups">Cups</label>
@@ -249,32 +236,13 @@ details.packwrap .pack{margin-top:6px}
         <label for="access">Anything about getting in? (optional)</label>
         <input id="access" name="access" maxlength="120" placeholder="Stairs, parking, indoors">
       </details>
-      <p class="perhead" id="perhead"></p>
-      <details class="packwrap" id="contractwrap" hidden><summary>Regular mornings? See paying ahead</summary>
-      <div class="pack" id="contract">
-        <div class="packhead"><strong>Office Club, paid ahead</strong></div>
-        <table class="cmp" aria-label="Prepaid Office Club contract options">
-          <thead><tr><th>Length</th><th>Mornings</th><th>You pay</th><th>Free service hours</th></tr></thead>
-          <tbody id="contract-rows"></tbody>
-        </table>
-        <p class="packline" id="contractline">Four mornings a month at the single-morning price, paid ahead.</p>
-        <p class="fine">Pay it all at once or monthly. Book as many of your paid mornings as you like, any time in the term, and your price is held the whole way. Free service hours unlock after half your mornings, and you can pause for up to 6 weeks. Any mornings you don't use are refunded. The 6 and 12 month terms are paid by bank transfer (3 months can be card too). Nothing is charged online: choose this, send the form and we'll ring you to set it up.</p>
-      </div>
-      </details>
-      <h2 class="band">Your details</h2>
-      <div class="row">
-        <div><label for="name">Name</label><input id="name" name="name" autocomplete="name" maxlength="80" required></div>
-        <div><label for="phone">Best number</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required></div>
-      </div>
-      <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" required>
-      <label for="address">Street address</label><input id="address" name="address" autocomplete="street-address" maxlength="200" required>
       <label class="check"><input type="checkbox" id="offers"> Send me offers and credits. Unsubscribe any time.</label>
       <div id="heard-wrap" hidden>
         <label for="heard">How did you hear about us? (optional)</label>
         <select id="heard" name="heard"><option value="">Choose one</option><option value="van">Saw the van</option><option value="flyer">A flyer</option><option value="instagram">Instagram</option><option value="friend">A friend</option><option value="search">Searching online</option><option value="website">The Wander website</option><option value="other">Something else</option></select>
       </div>
       <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" id="website" tabindex="-1" autocomplete="off"></label></div>
-      <button type="submit" class="go" id="go">Hold my date</button>
+      <button type="submit" class="go" id="go">Send it through</button>
       <p class="ref-note" id="ref-note" hidden>A friend sent you, so your first morning is 10% off. Send your details and we will thank them.</p>
       <div class="msg" id="msg" role="alert" hidden></div>
     </form>
@@ -285,14 +253,14 @@ details.packwrap .pack{margin-top:6px}
         <div id="cases" hidden></div>
         <p class="left" id="days-left" hidden></p>
         <div class="proof" id="proof" hidden></div>
-        <details><summary>How far do you travel?</summary><p>Free within 50 km of our base in Tea Gardens. Further out it is $1 for each extra km, and your price above already includes it.</p></details>
+        <details><summary>How far do you travel?</summary><p>Free within 50 km of our base in Tea Gardens. Further out we include the travel in the price we give you.</p></details>
         <details><summary>What if plans change?</summary><p>Change or cancel up to 24 hours ahead from your own page. The full amount goes to your next booking.</p></details>
       </section>
       <section class="card why" id="why">
         <h2>Why <span>Wander?</span></h2>
         <dl>
           <dt>What's this going to cost me?</dt>
-          <dd id="anchor"></dd>
+          <dd>That depends on your numbers, your hours and who's buying. Tell us the rough plan and we'll give you one clear price, GST included.</dd>
           <dt>What if you don't show up?</dt>
           <dd>You get every dollar back. And if we're 15 minutes late, your first hour is free.</dd>
           <dt>Is this more work for me?</dt>
@@ -302,7 +270,7 @@ details.packwrap .pack{margin-top:6px}
           <dt>Will the coffee actually be good?</dt>
           <dd>It's what we care about most. If yours isn't quite right, we remake it or refund it on the spot.</dd>
           <dt>What if I'm not ready to commit?</dt>
-          <dd>Hold your date anyway. You don't pay a cent until we've talked it through.</dd>
+          <dd>Send it anyway. It's only a rough plan, and you don't pay a cent until you've said yes.</dd>
         </dl>
       </section>
     </div>
@@ -333,7 +301,7 @@ document.getElementById("ref-note").hidden = !referralCode;
 // Which door brought the visitor (first utm tag, 90 days). Untagged visitors are asked once, in one optional tap.
 const source = (() => { try { return window.WanderSource.captureSource(location.search, store, Date.now()); } catch (err) { return null; } })();
 document.getElementById("heard-wrap").hidden = !!source || !!referralCode;
-const { quote, packPrice, contractTerms, travelFee, outOfHoursFee, pastriesFee } = window.WanderQuote;
+const { quote, travelFee, outOfHoursFee, pastriesFee } = window.WanderQuote;
 const peopleEl = document.getElementById("people"), msg = document.getElementById("msg"), go = document.getElementById("go");
 const hours = () => Number(document.querySelector('input[name="hours"]:checked').value);
 // Numbers from the Wander website's price finder (?people=45&hours=4): start the form there, so nobody types them twice.
@@ -351,7 +319,6 @@ const photoBox = document.getElementById("photographer");
 function updatePhoto() {
   if (!PHOTO_RATE) return;
   document.getElementById("photo-wrap").hidden = false;
-  document.getElementById("photo-price").textContent = "+$" + (PHOTO_RATE * hours()).toLocaleString("en-AU");
 }
 if (PHOTO_RATE) {
   try { if (/^[2-6]$/.test(new URLSearchParams(location.search).get("photo") || "")) { photoBox.checked = true; document.getElementById("extras").open = true; } } catch (err) {}
@@ -360,10 +327,10 @@ if (PHOTO_RATE) {
 // Your logo on the cups: the box exists only when config.js sets WANDER_LOGO_RATE (whole dollars a morning, GST included).
 const LOGO_RATE = Number.isInteger(window.WANDER_LOGO_RATE) && window.WANDER_LOGO_RATE > 0 && window.WANDER_LOGO_RATE <= 1000 ? window.WANDER_LOGO_RATE : 0;
 const logoBox = document.getElementById("logo");
-if (LOGO_RATE) { document.getElementById("logo-wrap").hidden = false; document.getElementById("logo-price").textContent = "+$" + LOGO_RATE; }
+if (LOGO_RATE) { document.getElementById("logo-wrap").hidden = false; }
 const pastriesEl = document.getElementById("pastries");
 const pastryCount = () => { const v = Number(pastriesEl.value); return Number.isInteger(v) && v >= 0 && v <= 500 ? v : 0; };
-document.getElementById("pastries-each").addEventListener("click", () => { const n = validPeople(); if (n) { pastriesEl.value = String(n); showQuote(); } });
+document.getElementById("pastries-each").addEventListener("click", () => { const n = validPeople(); if (n) { pastriesEl.value = String(n); } });
 // Everything on top of the coffee for one morning, each from a rule Sam set: travel past 50 km (from the suburb), out of hours
 // (from the start time), pastries and the logo. km is null for "Somewhere else": that travel is confirmed on the call.
 function extrasFor(h) {
@@ -375,86 +342,15 @@ function extrasFor(h) {
   const logo = LOGO_RATE && logoBox.checked ? LOGO_RATE : 0;
   return { travel: travel || 0, travelUnknown: travel === null, late, pastries, pastryCount: pastryCount(), logo, total: (travel || 0) + late + pastries + logo };
 }
-function extrasWords(x) {
-  const out = [];
-  if (x.travel) out.push("travel " + money(x.travel));
-  if (x.late) out.push("out of hours " + money(x.late));
-  if (x.pastries) out.push(x.pastryCount + " pastries " + money(x.pastries));
-  if (x.logo) out.push("your logo " + money(x.logo));
-  return out;
-}
 // Which door of the Wander website this visit came through (a to z, 0 to 9, - and _, 20 characters at most). A request field of its own, never a utm tag.
 const fromDoor = (() => { try { const v = new URLSearchParams(location.search).get("from") || ""; return /^[a-z0-9_-]{1,20}$/.test(v) ? v : ""; } catch (err) { return ""; } })();
 const money = (n) => "$" + n.toLocaleString("en-AU");
-const money2 = (v) => "$" + v.toFixed(2);
-// The first answer in "Why Wander?": this visitor's own numbers against real figures Sam keeps in config.js (WANDER_ANCHORS). A package with
-// tiers is priced the way its seller prices it: the smallest tier that covers the group. Shown only where Wander is cheaper.
-function showAnchor(n, h) {
-  const box = document.getElementById("anchor");
-  box.textContent = "";
-  const say = (text) => { const p = document.createElement("p"); p.className = "anchor"; p.textContent = text; box.appendChild(p); };
-  if (!n) { say("Tell us how many people and you'll see your price straight away."); return; }
-  // Ours includes the fees this visitor cannot avoid (travel past 50 km, out of hours), so it never undercuts their own price tag.
-  const x = extrasFor(h), ours = quote(n, h) + x.travel + x.late;
-  let shown = 0;
-  (window.WANDER_ANCHORS || []).forEach((a) => {
-    let theirs = 0;
-    if (Array.isArray(a.tiers) && a.tiers.length) {
-      const t = a.tiers.slice().sort((p, q) => p.guests - q.guests).find((t) => t.guests >= n && t.hours >= h);
-      if (t) theirs = t.price;
-    } else if (a.perPerson > 0) theirs = a.perPerson * n;
-    if (!(theirs > ours)) return;
-    say(`${a.label || "A typical package"} can run you ${money(theirs)}. ` + (shown++ ? `We're still ${money(ours)}.` : `Wander? Only ${money(ours)}.`));
-  });
-  say(`${shown ? "That's" : money(ours) + ","} GST included, and ${n === 1 ? "you can drink" : `all ${n} of you can drink`} as much as you like.`);
-}
 function validPeople() { const n = Number(peopleEl.value); return Number.isInteger(n) && n >= 1 && n <= 500 ? n : null; }
-function showQuote() {
-  const n = validPeople(), h = hours();
-  // Paying ahead: the price tag shows the whole term chosen, not one morning.
-  const aheadChosen = n && document.querySelector('input[name="package"]:checked')?.value === "Prepaid contract";
-  const aheadTerm = aheadChosen ? contractTerms(n, h).find((t) => String(t.months) === document.getElementById("contract-term").value) : null;
-  // The tag is the whole price: with the photographer ticked it includes the photographer (a paid-ahead term is priced without one).
-  const photoCost = n && PHOTO_RATE && photoBox.checked && !aheadTerm ? PHOTO_RATE * h : 0;
-  // Extras are per morning, on a single morning or each 4-Pack morning; a paid-ahead term is priced without them.
-  const x = extrasFor(h), extra = n && !aheadTerm ? x.total : 0;
-  const amtText = n ? money((aheadTerm ? aheadTerm.total : quote(n, h)) + photoCost + extra) : "$ ...";
-  const words = n && !aheadTerm ? extrasWords(x) : [];
-  const adds = document.getElementById("adds");
-  adds.textContent = (words.length ? "Coffee " + money(quote(n, h)) + ", plus " + words.join(", ") + "." : "") + (n && !aheadTerm && x.travelUnknown ? " Travel past 50 km is confirmed on the call." : "");
-  adds.hidden = !adds.textContent;
-  // The brand font has no dollar sign, so the currency symbol is set in the body font.
-  document.getElementById("amt").innerHTML = amtText.replace(/^\$/, '<span class="cur">$</span>');
-  // Only a paid-ahead term needs a line here (what each morning costs and the monthly amount); a single morning says its price once, in the tag.
-  document.getElementById("perhead").textContent = aheadTerm ? `${aheadTerm.mornings} mornings at ${money(quote(n, h))} each, or ${money(aheadTerm.monthly)} a month.` : "";
-  showAnchor(n, h);
-  document.getElementById("sub").textContent = !n ? "Enter 1 to 500 people"
-    : aheadTerm ? `${aheadTerm.months} months paid ahead, including GST`
-    : photoCost ? `Includes GST, with a ${h}-hour photographer` : "Includes GST";
-  if (!n) return;
-  // The 4-Pack is four mornings at the length chosen, at list price.
-  const pack = packPrice(n, h);
-  document.getElementById("packline").textContent =
-    `For ${n} ${n === 1 ? "person" : "people"}: ${money(pack)} for four mornings of ${h} hours. The same price as four single mornings.`;
-  // Paying ahead: the same single-morning price for every morning in the term, with free service hours the app sizes (quote.js mirrors it).
-  document.getElementById("contract-rows").innerHTML = contractTerms(n, h)
-    .map((t) => `<tr><th>${t.months} months</th><td>${t.mornings}</td><td><strong>${money(t.total)}</strong><br><span class="fine">or ${money(t.monthly)} a month</span></td><td>${t.freeHours} ${t.freeHours === 1 ? "hour" : "hours"}</td></tr>`)
-    .join("");
-  document.getElementById("contractline").textContent =
-    `For ${n} ${n === 1 ? "person" : "people"}, ${h} hours a morning: each morning is ${money(quote(n, h))}, the same as a single morning.`;
-}
-document.addEventListener("input", showQuote); document.addEventListener("change", showQuote); showQuote();
-document.getElementById("tab").addEventListener("change", () => { document.getElementById("tab-note").hidden = document.getElementById("tab").value === "host"; });
 // Choosing the Office Club shows what it adds; choosing a single morning hides it again.
 document.querySelectorAll('input[name="package"]').forEach((el) => el.addEventListener("change", () => {
   const chosen = document.querySelector('input[name="package"]:checked').value;
   document.getElementById("pack").hidden = chosen !== "Office Club 4-Pack";
-  const contract = document.getElementById("contractwrap");
-  if (contract) contract.open = chosen === "Prepaid contract";
-  document.getElementById("contract-term-wrap").hidden = chosen !== "Prepaid contract";
-  showQuote();
 }));
-document.getElementById("contract-term").addEventListener("change", showQuote);
 const INTAKE_URL = window.WANDER_INTAKE_URL || "";
 const STORE_URL = window.WANDER_STORE_URL || "";
 const CALL_LINE = "Call us on 0492 801 058 and we will take it from there.";
@@ -520,9 +416,8 @@ function renderChips(times) {
   if (!field("date").value) { box.innerHTML = '<span class="fine">Pick a date first</span>'; return; }
   times.forEach((t) => {
     const b = document.createElement("button");
-    const fee = outOfHoursFee(t, hours());
-    b.type = "button"; b.className = "chip"; b.textContent = pretty(t) + (fee ? " +" + money(fee) : ""); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(sel.value === t));
-    b.addEventListener("click", () => { sel.value = t; box.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-checked", String(c === b))); showQuote(); });
+    b.type = "button"; b.className = "chip"; b.textContent = pretty(t); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(sel.value === t));
+    b.addEventListener("click", () => { sel.value = t; box.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-checked", String(c === b))); });
     box.appendChild(b);
   });
 }
@@ -542,7 +437,7 @@ async function refreshStartTimes() {
     else note_ = times.length + " start times are free that day.";
   }
   if (times.length === 0) times = usualTimes(h);
-  // Our usual hours first, then the out-of-hours starts (each shows its fee), so the first choice never carries a fee.
+  // Our usual hours first, then the out-of-hours starts (Sam prices those), so the first choice never carries a fee.
   times = times.filter((t) => !outOfHoursFee(t, h)).sort().concat(times.concat(outOfHoursTimes(h)).filter((t, i, all) => outOfHoursFee(t, h) && all.indexOf(t) === i).sort());
   const keep = sel.value;
   sel.innerHTML = '<option value="">Pick a start time</option>' + times.map((t) => '<option value="' + t + '">' + t + "</option>").join("");
@@ -552,13 +447,15 @@ async function refreshStartTimes() {
 }
 // Saturdays and Sundays are the days we can promise (Sam works weekdays elsewhere); a weekday is a request we ring about.
 function dayNote(date) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { text: "A weekday? Pick it and we'll ring to see what we can do.", weekday: false };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { text: "Not set yet? Pick your best guess. You can change it.", weekday: false };
   const d = new Date(date + "T12:00:00").getDay();
   return d === 0 || d === 6 ? { text: "A weekend date: we'll do our best to hold it for you.", weekday: false }
     : { text: "A weekday: we can't promise it yet. Send it and we'll ring to see what we can do.", weekday: true };
 }
 field("date").addEventListener("change", () => { const n = dayNote(field("date").value), el = field("date-note"); el.textContent = n.text; el.className = n.weekday ? "fine low" : "fine"; });
 field("date").addEventListener("change", refreshStartTimes);
+// "Somewhere else" needs the town, so the box for it opens.
+field("suburb").addEventListener("change", () => { const other = field("suburb").value === "other"; if (other) field("about").open = true; field("address-label").textContent = other ? "Which town, or the street address" : "Street address, if you know it"; });
 // A dated link (?date=2027-01-09, from Coffee Van's "Copy booking link") opens with that day picked. A bad or past date is ignored.
 (() => { try {
   const d = new URLSearchParams(location.search).get("date") || "";
@@ -570,31 +467,34 @@ ensureOpenDays(hours());
 document.querySelectorAll('input[name="hours"]').forEach((el) => el.addEventListener("change", () => { openHoursFor = 0; ensureOpenDays(hours()); refreshStartTimes(); }));
 
 function bookingPayload() {
-  const pkg = document.querySelector('input[name="package"]:checked');
+  const pkg = document.querySelector('input[name="package"]:checked'), sub = field("suburb");
+  // The address is optional: without one, the suburb they picked is what we know.
+  const place = field("address").value.trim() || (sub.value && sub.value !== "other" ? sub.options[sub.selectedIndex].text : "");
   return {
     action: "booking", website: field("website").value,
     name: field("name").value.trim(), phone: field("phone").value.trim(), email: field("email").value.trim(),
-    date: field("date").value, startTime: field("start").value, suburb: field("suburb").value, address: field("address").value.trim(),
+    date: field("date").value, startTime: field("start").value, suburb: field("suburb").value, address: place,
     people: validPeople(), hours: hours(),
-    package: pkg ? (pkg.value === "Prepaid contract" ? "Prepaid contract " + field("contract-term").value + " months" : pkg.value) : "Single morning", offers: field("offers").checked, referral: referralCode || "",
+    package: pkg ? pkg.value : "Single morning", offers: field("offers").checked, referral: referralCode || "",
     source: source ? source.source : (referralCode ? "referral" : ""), medium: source ? source.medium : (referralCode ? "referral" : ""),
     campaign: source ? source.campaign : "", heard: field("heard").value,
     photographer: PHOTO_RATE && photoBox.checked ? hours() : 0, from: fromDoor,
     occasion: field("occasion").value, pastries: pastryCount(), logo: !!(LOGO_RATE && logoBox.checked),
     rush: field("rush").value, plantMilk: (() => { const v = Number(field("plant").value); return Number.isInteger(v) && v >= 0 && v <= 500 ? v : 0; })(),
-    tab: field("tab").value, utilities: field("utilities").value, cups: field("cups").value, access: field("access").value.trim(),
+    tab: (document.querySelector('input[name="tab"]:checked') || {}).value || "", utilities: field("utilities").value, cups: field("cups").value, access: field("access").value.trim(),
   };
 }
 function bookingProblem(p) {
   if (!p.name) return "Please add your name.";
   if (p.phone.replace(/\D/g, "").length < 8) return "Please add a phone number we can call.";
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email)) return "Please check your email address.";
-  if (!p.date) return "Please pick the date of your event.";
+  if (!p.date) return "Please pick a rough date. You can change it later.";
   if (p.date < todaySydney()) return "That date has passed. Pick a date from today on.";
-  if (!p.startTime) return "Please pick a start time.";
+  if (!p.startTime) return "Please pick a rough start time.";
   if (!p.suburb) return "Please pick your suburb.";
-  if (!p.address) return "Please add the street address.";
+  if (!p.address) return "Which town is it? Add it under \u201cTell us more\u201d.";
   if (!p.people) return "Enter 1 to 500 people above.";
+  if (!p.tab) return "Tell us who's buying the coffee.";
   return "";
 }
 function say(text, ok) {
@@ -606,25 +506,13 @@ const longDay = (d) => new Date(d + "T12:00:00+11:00").toLocaleDateString("en-AU
 // whether it worked. It says what was asked, what happens next, and where the email will come from.
 function showSent(p, hold) {
   const held = !!(hold && hold.outcome === "held");
-  field("sent-title").textContent = held ? "Your date is held!" : "Request sent!";
+  field("sent-title").textContent = held ? "Got it. Your date is held!" : "Got it!";
   // A held morning is sold as the thing they now have: their day, their start, their people, and nobody else can take it.
   field("sent-lead").textContent = held
     ? longDay(p.date) + " from " + pretty(p.startTime) + " is yours: coffee for " + p.people + " " + (p.people === 1 ? "person" : "people") + ", and nobody else can book that time while we ring you to lock it in."
-    : "We have your request. We confirm the date when we ring.";
-  const ahead = /^Prepaid contract/.test(p.package), four = p.package === "Office Club 4-Pack";
-  const photoCost = p.photographer > 0 ? PHOTO_RATE * p.photographer : 0;
-  const x = extrasFor(p.hours);
-  const price = ahead ? "" : four ? money(packPrice(p.people, p.hours) + 4 * x.total) + " for four mornings" : money(quote(p.people, p.hours) + photoCost + x.total);
-  const rows = [["Date", longDay(p.date)], ["Start", pretty(p.startTime)], ["People", String(p.people)], ["Hours", String(p.hours)]];
-  if (photoCost) rows.push(["Photographer", p.photographer + " hours, " + money(photoCost) + (four ? " a morning" : "")]);
-  if (!ahead) {
-    if (x.travel) rows.push(["Travel", money(x.travel) + (four ? " a morning" : "")]);
-    if (x.late) rows.push(["Out of hours", money(x.late) + (four ? " a morning" : "")]);
-    if (x.pastries) rows.push(["Pastries", x.pastryCount + ", " + money(x.pastries) + (four ? " a morning" : "")]);
-    if (x.logo) rows.push(["Your logo", money(x.logo) + (four ? " a morning" : "")]);
-  }
-  rows.push(["Where", p.address]);
-  if (price) rows.push(["Price", price + ", including GST"]);
+    : "We have your rough plan. We sort out the date when we ring.";
+  const WHO = { host: "You're shouting everyone", "one-each": "You're chipping in, guests pay the rest", guests: "Everyone buys their own" };
+  const rows = [["Date", longDay(p.date)], ["Start", "Around " + pretty(p.startTime)], ["People", "About " + p.people], ["Pouring for", p.hours + " hours"], ["Who's buying", WHO[p.tab]], ["Where", p.address]];
   const list = field("sent-ticket");
   list.textContent = "";
   rows.forEach(([k, v]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; list.appendChild(dt); list.appendChild(dd); });
@@ -696,14 +584,6 @@ if (tracker && tracker.enabled) {
   });
   const seen = (el, ratio, cb) => { if (!("IntersectionObserver" in window)) return; new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { cb(); o.disconnect(); } }, { threshold: ratio }).observe(el); };
   seen(document.getElementById("pack"), 0.5, () => { const n = validPeople(); if (n) tracker.track("pack", { p: n, h: hours() }); });
-  let priceTimer = null, lastKey = "";
-  setInterval(() => {
-    const n = validPeople(); if (!n) return;
-    const box = document.getElementById("amt").getBoundingClientRect(), vis = box.top >= 0 && box.bottom <= window.innerHeight && document.visibilityState === "visible";
-    const key = n + ":" + hours();
-    if (vis && key !== lastKey) { clearTimeout(priceTimer); priceTimer = setTimeout(() => { tracker.track("price", { p: n, h: hours(), ms: 3000 }); }, 3000); lastKey = key; }
-    if (!vis) { clearTimeout(priceTimer); lastKey = ""; }
-  }, 500);
   let maxScroll = 0, activeMs = 0, tick = Date.now();
   const depth = () => { const d = document.documentElement; return Math.min(100, Math.round(((window.scrollY + window.innerHeight) / Math.max(1, d.scrollHeight)) * 100)); };
   window.addEventListener("scroll", () => { maxScroll = Math.max(maxScroll, depth()); tracker.scroll(maxScroll); }, { passive: true });
