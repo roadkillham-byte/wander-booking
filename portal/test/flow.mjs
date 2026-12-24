@@ -27,34 +27,21 @@ async function noOverflowAndNoJunk(label) {
 
 await page.goto(url + "/#k=" + MOCK_CLIENT_TOKEN);
 await page.waitForSelector("#book");
-await check("Held landing shows the quote and the one orange action", async () => {
+await check("Held landing shows the plan, no price yet, and the one orange action", async () => {
   const txt = await page.innerText("#app");
   if (!txt.includes("Hi Alex")) throw new Error("no greeting");
-  if (!txt.includes("$619")) throw new Error("price not shown: " + txt.slice(0, 200));
+  if (/\$\s?\d/.test(txt) || !txt.includes("working out your price")) throw new Error("a price, or no word about it: " + txt.slice(0, 300));
   if (!txt.includes("Book this morning")) throw new Error("no Book button");
   await noOverflowAndNoJunk("Held");
 });
 await page.waitForTimeout(1200);
 await page.screenshot({ path: shots + "/dash-1-held.png", fullPage: true });
 
-await check("Book holds the date and goes to the 4-Pack offer", async () => {
+await check("a first enquiry's Book holds the date and goes straight to what happens next, with no priced offer", async () => {
   await page.click("#book");
-  await page.waitForSelector("#pack-yes");
-  const txt = await page.innerText("#app");
-  if (!txt.includes("Four mornings, one at a time, or all four up front")) throw new Error("offer heading missing");
-  if (!txt.includes("$1,796")) throw new Error("4-Pack price missing: " + txt.slice(0, 300));
-  if (/bonus|free, worth|coffee time/i.test(txt)) throw new Error("the 4-Pack offer still mentions bonus time: " + txt);
-  if (!txt.includes("The 4-Pack costs the same")) throw new Error("same-price line missing");
-  if (!txt.includes("If we don't turn up")) throw new Error("guarantee beside the price missing");
-  await noOverflowAndNoJunk("Upgrade");
-});
-await page.waitForTimeout(1200);
-await page.screenshot({ path: shots + "/dash-2-upgrade.png", fullPage: true });
-
-await check("a plain decline goes to what happens next, with no penalty", async () => {
-  await page.click("#pack-no");
   await page.waitForSelector("text=What happens next");
   const txt = await page.innerText("#app");
+  if (/\$\s?\d/.test(txt) || (await page.$("#pack-yes"))) throw new Error("a priced offer shows: " + txt.slice(0, 300));
   if (!txt.includes("We reply within 24 hours")) throw new Error("reply promise missing");
   if (!txt.includes("Once we confirm, we send you a payment link")) throw new Error("held-only copy missing");
   if (!txt.includes("Copy my referral link")) throw new Error("referral line missing");
@@ -219,7 +206,7 @@ await check("when the store cannot be reached, a Book tap is not hidden behind '
   await page.screenshot({ path: shots + "/dash-6-unreachable.png", fullPage: true });
   await page.unroute("**/api?action=request");
   await page.click("#retry");
-  await page.waitForSelector("#pack-yes");
+  await page.waitForSelector("text=What happens next");
   if (db.tables.holds.length !== holdsBefore + 1) throw new Error("the retry did not hold the date");
 }));
 
@@ -601,7 +588,7 @@ await check("a request the van could not hold yet says so, and does not ask for 
   await page.waitForFunction(() => /We have your request/.test(document.getElementById("app").innerText));
   const t = await page.innerText("#app");
   if (/Pick your morning/.test(t)) throw new Error("asked to pick the morning again");
-  if (!/spam or junk/.test(t) || !/ring you today/.test(t)) throw new Error("copy missing: " + t.slice(0, 200));
+  if (!/working out your price/.test(t) || !/ring you today/.test(t)) throw new Error("copy missing: " + t.slice(0, 200));
   if (!(await page.$('a[href*="v=pick"]'))) throw new Error("no way to pick a different date");
   await noOverflowAndNoJunk("request waiting");
 });

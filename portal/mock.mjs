@@ -110,6 +110,9 @@ export function seededDb(now = new Date().toISOString()) {
         discount: 61.9, amountDue: 557.1, bonusHours: 2, creditsApplied: ["10% off your first morning", "2 free hours (Team Captain)"], payLink: "https://square.link/u/abc123" },
       { id: "bk-l2", clientToken: MOCK_TWO_TOKEN, status: "confirmed", date: "2026-12-19", startTime: "10:00", endTime: "13:00",
         people: 30, hours: 3, address: "9 Beach Road, Hawks Nest", total: 900, outOfHoursFee: 0, requestId: "", paid: true },
+      // Hana has had a morning before, so she sees prices while the next one is held; a first enquiry does not.
+      { id: "bk-x-old", clientToken: MOCK_EXTRAS_HELD_TOKEN, status: "completed", date: "2026-09-12", startTime: "09:00", endTime: "12:00",
+        people: 20, hours: 3, address: "3 Lake Road, Tea Gardens", total: 619, outOfHoursFee: 0, requestId: "" },
       // What Coffee Van publishes with the extras switch on: the menu (with its own price) on a held or confirmed morning.
       { id: "bk-x-held", clientToken: MOCK_EXTRAS_HELD_TOKEN, status: "held", date: "2026-12-12", startTime: "09:00", endTime: "12:00",
         people: 20, hours: 3, address: "3 Lake Road, Tea Gardens", total: 619, outOfHoursFee: 0, requestId: "", amountDue: 619, extras: [], extrasMenu: [EXTRA_STENCIL] },
