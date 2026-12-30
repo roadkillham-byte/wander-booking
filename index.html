@@ -8,8 +8,10 @@
 if (/[#&][kp]=[A-Za-z0-9_-]{8,}/.test(location.hash)) location.replace("portal/" + location.hash);
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Book Wander Coffee Van</title>
-<meta name="description" content="Coffee van for your event. Tell me roughly when, where and how many people. I work out the price and get back to you.">
+<title>Book a coffee van in Tea Gardens and Port Stephens | Wander Coffee</title>
+<meta name="description" content="Coffee van for your event or workplace around Tea Gardens, Hawks Nest and Port Stephens. Tell me roughly when, where and how many people. I work out the price and get back to you.">
+<link rel="canonical" href="https://roadkillham-byte.github.io/wander-booking/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "Coffee van hire", "serviceType": "Mobile coffee van hire for events and workplaces", "areaServed": ["Tea Gardens NSW", "Hawks Nest NSW", "Port Stephens NSW", "Myall Coast NSW"], "url": "https://roadkillham-byte.github.io/wander-booking/", "provider": {"@type": "CafeOrCoffeeShop", "@id": "https://wandercoffee.com.au/#wander", "name": "Wander Coffee", "url": "https://wandercoffee.com.au/", "telephone": "+61492801058"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -365,7 +367,7 @@ const store = (() => { try { return localStorage; } catch (err) { return null; }
 const referralCode = (() => { try { return window.WanderReferral.captureReferral(location.search, store, Date.now()); } catch (err) { return null; } })();
 document.getElementById("ref-note").hidden = !referralCode;
 // Which door brought the visitor (first utm tag, 90 days). Untagged visitors are asked once, in one optional tap.
-const source = (() => { try { return window.WanderSource.captureSource(location.search, store, Date.now()); } catch (err) { return null; } })();
+const source = (() => { try { return window.WanderSource.captureSource(location.search, store, Date.now(), document.referrer); } catch (err) { return null; } })();
 document.getElementById("heard-wrap").hidden = !!source || !!referralCode;
 const { quote, travelFee, outOfHoursFee, pastriesFee } = window.WanderQuote;
 const peopleEl = document.getElementById("people"), msg = document.getElementById("msg"), go = document.getElementById("go");
