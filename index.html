@@ -177,6 +177,7 @@ section.good details p{margin:8px 0 0}
 .after{margin:12px 0 0;font-size:17px;color:var(--line)}
 details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight:700}
 </style>
+<link rel="stylesheet" href="vsl.css">
 </head>
 <body>
 <header>
@@ -205,6 +206,7 @@ details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight
         <li><span><strong>I ring you today</strong> on <b id="sent-phone"></b> to go through it. Nothing to pay until you've said yes.</span></li>
         <li><span><strong>Your own page</strong> lets you see or change your plans any time. The link is in your inbox too, from <b>wandermcco@gmail.com</b> (check spam or junk).</span></li>
       </ol>
+      <a class="vsl" href="https://wandercoffee.com.au/assets/video/before-i-ring-you.mp4" data-vsl="ring"><span class="vsl-pic"><img src="https://wandercoffee.com.au/assets/video/before-i-ring-you.webp" alt="" width="180" height="240" loading="lazy"></span><span><b>Before I ring you: your questions, answered</b><small>Watch: 2 min 20, with sound</small></span></a>
       <a class="go" id="sent-page" href="portal/">Open your page</a>
       <p class="fine"><button type="button" class="linkish" id="sent-again">Change something or send another request</button></p>
       <div class="after"><h3>Want my news too?</h3><p class="fine">New drinks, what's new in the shop and where I'll be. Stop any time.</p><div data-join data-cls="go" data-from="booking plan"></div></div>
@@ -214,9 +216,11 @@ details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight
       <p class="sent-mark" aria-hidden="true">✓</p>
       <h2>Talk soon!</h2>
       <p class="sent-lead" id="call-lead"></p>
+      <a class="vsl" href="https://wandercoffee.com.au/assets/video/before-i-ring-you.mp4" data-vsl="ring"><span class="vsl-pic"><img src="https://wandercoffee.com.au/assets/video/before-i-ring-you.webp" alt="" width="180" height="240" loading="lazy"></span><span><b>Before I ring you: your questions, answered</b><small>Watch: 2 min 20, with sound</small></span></a>
       <p class="fine">Can't wait? Ring me on <a href="tel:+61492801058">0492 801 058</a>.</p>
       <div class="after"><h3>Want my news too?</h3><p class="fine">New drinks, what's new in the shop and where I'll be. Stop any time.</p><div data-join data-cls="go" data-from="booking call"></div></div>
     </section>
+    <a class="vsl" id="vsl-book" href="https://wandercoffee.com.au/assets/video/book-the-van.mp4" data-vsl="book" data-then="#door-call" data-focus="#call-name" data-say="Leave my number"><span class="vsl-pic"><img src="https://wandercoffee.com.au/assets/video/book-the-van.webp" alt="" width="180" height="240" loading="lazy"></span><span><b>Host a morning without making a single cup</b><small>Watch: 1 min 22, with sound</small></span></a>
     <div class="doors rise d3" id="doors">
       <button type="button" class="door" id="door-call" aria-pressed="true" aria-controls="call-form"><b>Let's just talk</b><span class="more"><span>Leave your number and I'll ring. Nothing to prepay.</span></span></button>
       <button type="button" class="door" id="door-plan" aria-pressed="false" aria-controls="form"><b>Get a price</b><span class="more"><span>Share the plan and I'll price it for you.</span></span></button>
@@ -275,6 +279,7 @@ details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight
         <label><input type="radio" name="package" value="Single morning" checked><span>Just the one</span></label>
         <label><input type="radio" name="package" value="Office Club 4-Pack"><span>Office Club: four mornings</span></label>
       </div>
+      <a class="vsl" href="https://wandercoffee.com.au/assets/video/office-club.mp4" data-vsl="club" data-then="input[value='Office Club 4-Pack']" data-say="Pick Office Club"><span class="vsl-pic"><img src="https://wandercoffee.com.au/assets/video/office-club.webp" alt="" width="180" height="240" loading="lazy"></span><span><b>What is the Office Club?</b><small>Watch: 1 min 11, with sound</small></span></a>
       <div class="pack" id="pack" hidden>
         <p class="packline" id="packline">The same price as four single mornings, used any time in 12 months.</p>
         <ul class="perks"><li><strong>Price locked, 12 months.</strong> Use your four mornings any time in 12 months, with 24 hours' notice.</li><li><strong>A standing morning.</strong> I hold the same weekday and time for you each month. Tell me a week ahead to keep it.</li><li><strong>Last-minute?</strong> Book a morning with half a day's notice (two a week, when I have room).</li><li><strong>Need a break?</strong> Pause for up to 6 weeks and your 12 months moves with it.</li></ul>
@@ -355,6 +360,7 @@ details.extras{margin-top:16px}details.extras summary{cursor:pointer;font-weight
 <script src="boot.js"></script>
 <script src="play.js" defer></script>
 <script src="join.js" defer></script>
+<script src="vsl.js" defer></script>
 <script src="portal/rules.js"></script>
 <script src="portal/suburbs.js"></script>
 <script>
@@ -591,7 +597,7 @@ field("call-form").addEventListener("submit", async (event) => {
   if (!ok) return tell("I could not send that. " + CALL_LINE);
   const when = { any: "", morning: " in the morning", afternoon: " in the afternoon", evening: " in the evening" }[p.when];
   field("call-lead").textContent = "Got it, " + p.name.split(" ")[0] + ". I'll ring you on " + p.phone + when + (when ? "." : " within 24 hours.");
-  field("call-form").hidden = true; field("doors").hidden = true; field("call-sent").hidden = false; field("call-sent").focus();
+  field("call-form").hidden = true; field("doors").hidden = true; field("vsl-book").hidden = true; field("call-sent").hidden = false; field("call-sent").focus();
 });
 
 function showSent(p, hold) {
@@ -609,7 +615,7 @@ function showSent(p, hold) {
   field("sent-phone").textContent = p.phone;
   field("sent-page").hidden = !hold;
   if (hold) field("sent-page").href = "portal/#k=" + hold.key;
-  field("form").hidden = true;
+  field("form").hidden = true; field("vsl-book").hidden = true;
   msg.hidden = true;
   const box = field("sent");
   box.hidden = false;
@@ -617,7 +623,7 @@ function showSent(p, hold) {
   box.focus({ preventScroll: true });
 }
 field("sent-again").addEventListener("click", () => {
-  field("sent").hidden = true;
+  field("sent").hidden = true; field("vsl-book").hidden = false;
   field("form").hidden = false;
   go.disabled = false;
   go.textContent = GO_LABEL;
@@ -661,6 +667,8 @@ document.getElementById("form").addEventListener("submit", async (event) => {
 // If the tracking scripts are blocked or fail, booking still works: there is just no tracker.
 let tracker = null;
 try { tracker = window.WanderBoot.tracker(); } catch (err) { tracker = null; }
+// Which of Sam's videos was played, and how much of it.
+document.addEventListener("wander:video", (e) => { try { if (tracker) { tracker.track("ev", { n: "video_" + e.detail.act, a: e.detail.name, v: e.detail.pct }); tracker.flush(); } } catch (err) { /* never in the way */ } });
 if (tracker && tracker.enabled) {
   tracker.track("view", tracker.viewData({
     search: location.search, referrer: document.referrer, path: location.pathname, lang: navigator.language,
