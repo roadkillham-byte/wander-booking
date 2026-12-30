@@ -47,3 +47,12 @@ test("a store that throws still returns what the link says, and null otherwise",
   assert.equal(captureSource("", broken, NOW), null);
   assert.equal(captureSource("?utm_source=x", null, NOW).source, "x");
 });
+
+test("an AI assistant is named, from its link tag or the page before, and nothing else about that page is kept", () => {
+  const ai = (source) => ({ source, medium: "ai", campaign: "" });
+  assert.deepEqual(captureSource("?utm_source=chatgpt.com", memoryStore(), NOW), ai("chatgpt"));
+  for (const [ref, name] of [["https://chatgpt.com/c/abc-private", "chatgpt"], ["https://www.perplexity.ai/search/x", "perplexity"], ["https://gemini.google.com/", "gemini"], ["https://copilot.microsoft.com/", "copilot"], ["https://claude.ai/chat/1", "claude"]])
+    assert.deepEqual(captureSource("", memoryStore(), NOW, ref), ai(name));
+  assert.equal(captureSource("?utm_source=instagram", memoryStore(), NOW, "https://chatgpt.com/").source, "instagram", "a tagged link wins");
+  for (const ref of ["", undefined, "https://www.google.com/", "https://notchatgpt.com/", "not a url"]) assert.equal(captureSource("", memoryStore(), NOW, ref), null, String(ref));
+});
